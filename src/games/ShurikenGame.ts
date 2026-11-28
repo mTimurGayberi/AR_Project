@@ -45,6 +45,15 @@ export class ShurikenGame extends BaseShootingGame {
     private waveAnimTime: number = 0;
     private playerLocalLookPos: THREE.Vector3 = new THREE.Vector3();
 
+    // Custom 3D GLB Asset Templates (`shurikens_choosen.glb` & `target_1.glb`)
+    private rawShurikenNode: any = null;
+    private rawTargetNode: any = null;
+    private rawFolderNode: any = null;
+    private shurikenTemplateObj: THREE.Object3D | null = null;
+    private isCustomShurikenReady: boolean = false;
+    private isCustomTargetApplied: boolean = false;
+    private assetScanTimer: number = 0;
+
     /**
      * 9 Decoys grouped into 3 Sequential Lines (3 per line).
      */
@@ -113,6 +122,9 @@ export class ShurikenGame extends BaseShootingGame {
             decoyGroup.position.set(posX, posY, posZ);
             decoyGroup.lookAt(0, posY, 0);
 
+            const fallbackGroup = new THREE.Group();
+            fallbackGroup.name = 'ProceduralTargetFallback';
+
             const planeGeo = new THREE.PlaneGeometry(spec.planeSize, spec.planeSize);
             const planeMat = new THREE.MeshStandardMaterial({
                 color: 0x1e293b,
@@ -122,12 +134,12 @@ export class ShurikenGame extends BaseShootingGame {
                 side: THREE.DoubleSide
             });
             const planeMesh = new THREE.Mesh(planeGeo, planeMat);
-            decoyGroup.add(planeMesh);
+            fallbackGroup.add(planeMesh);
 
             const edgeGeo = new THREE.EdgesGeometry(planeGeo);
             const edgeMat = new THREE.MeshBasicMaterial({ color: spec.colorHex });
             const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
-            decoyGroup.add(edgeLines);
+            fallbackGroup.add(edgeLines);
 
             const bullseyeGeo = new THREE.PlaneGeometry(spec.planeSize * 0.38, spec.planeSize * 0.38);
             const bullseyeMat = new THREE.MeshBasicMaterial({
@@ -136,7 +148,9 @@ export class ShurikenGame extends BaseShootingGame {
             });
             const bullseyeMesh = new THREE.Mesh(bullseyeGeo, bullseyeMat);
             bullseyeMesh.position.z = 0.005;
-            decoyGroup.add(bullseyeMesh);
+            fallbackGroup.add(bullseyeMesh);
+
+            decoyGroup.add(fallbackGroup);
 
             // Only show Line 1 (NEAR) initially!
             decoyGroup.visible = spec.ring === 'NEAR';
@@ -154,6 +168,179 @@ export class ShurikenGame extends BaseShootingGame {
             this.targets.push(entry);
         }
     }
+
+    // #region CUSTOM GLB MODELS (`shurikens_choosen.glb` & `target_1.glb`)
+    /**
+     * Binds custom 3D GLB assets dragged into `Game_3_ShurikenThrow` in Mattercraft:
+     * - `shurikens_choosen.glb` -> 3D spinning shuriken projectile
+     * - `target_1.glb` -> 3D decoy targets across all 3 waves
+     */
+    public bindCustomSceneNodes(nodes: {
+        shurikenTemplate?: THREE.Object3D | any;
+        targetTemplate?: THREE.Object3D | any;
+        gameFolder?: THREE.Object3D | any;
+    }): void {
+        this.rawShurikenNode = nodes.shurikenTemplate || null;
+        this.rawTargetNode = nodes.targetTemplate || null;
+        this.rawFolderNode = nodes.gameFolder || null;
+
+        this.tryApplyCustomAssets();
+
+        if (nodes.shurikenTemplate?.loaded && typeof nodes.shurikenTemplate.loaded.then === 'function') {
+            nodes.shurikenTemplate.loaded.then(() => this.tryApplyCustomAssets());
+        }
+        if (nodes.targetTemplate?.loaded && typeof nodes.targetTemplate.loaded.then === 'function') {
+            nodes.targetTemplate.loaded.then(() => this.tryApplyCustomAssets());
+        }
+    }
+
+    private hasMeshGeometry(obj: THREE.Object3D | null | undefined): boolean {
+        if (!obj) return false;
+        let found = false;
+        obj.traverse((child: any) => {
+            if (child.isMesh) found = true;
+        });
+        return found;
+    }
+
+    /**
+     * Auto-discovers `shurikens_choosen.glb` and `target_1.glb` either from explicit node references
+     * or by scanning children dragged directly inside `Game_3_ShurikenThrow`.
+     */
+    private tryApplyCustomAssets(): void {
+        const folderObj: THREE.Object3D | null = this.rawFolderNode?.element || this.rawFolderNode || null;
+
+        // 0. If templates weren't found at top-level `sceneNodes`, scan inside `Game_3_ShurikenThrow` folder children
+        if (folderObj && (!this.rawShurikenNode || !this.rawTargetNode)) {
+            for (let i = 0; i < folderObj.children.length; i++) {
+                const child = folderObj.children[i];
+                if (child === this.container) continue;
+                const lowerName = (child.name || '').toLowerCase();
+                if (!this.rawShurikenNode && lowerName.indexOf('shuriken') !== -1) {
+                    this.rawShurikenNode = child;
+                } else if (!this.rawTargetNode && (lowerName.indexOf('target') !== -1 || lowerName.indexOf('decoy') !== -1)) {
+                    this.rawTargetNode = child;
+                }
+            }
+        }
+
+        // 1. Prepare `shurikens_choosen.glb` template for thrown projectiles
+        if (!this.isCustomShurikenReady && this.rawShurikenNode) {
+            const candidateObj: THREE.Object3D = this.rawShurikenNode?.element || this.rawShurikenNode;
+            if (this.hasMeshGeometry(candidateObj)) {
+                this.shurikenTemplateObj = candidateObj;
+                this.isCustomShurikenReady = true;
+
+                // Hide the static template sitting in the scene hierarchy
+                candidateObj.visible = false;
+                if (this.rawShurikenNode?.visible && typeof this.rawShurikenNode.visible === 'object') {
+                    this.rawShurikenNode.visible.value = false;
+                }
+                console.log('[ShurikenGame] Bound custom shurikens_choosen.glb projectile model!');
+            }
+        }
+
+        // 2. Apply `target_1.glb` template to all 9 Decoy Targets
+        if (!this.isCustomTargetApplied && this.rawTargetNode) {
+            const targetObj: THREE.Object3D = this.rawTargetNode?.element || this.rawTargetNode;
+            if (this.hasMeshGeometry(targetObj)) {
+                this.isCustomTargetApplied = true;
+
+                // Hide the original template node in the scene
+                targetObj.visible = false;
+                if (this.rawTargetNode?.visible && typeof this.rawTargetNode.visible === 'object') {
+                    this.rawTargetNode.visible.value = false;
+                }
+
+                // Measure bounding box of unscaled mesh geometry so we can normalize size to each decoy's spec.planeSize
+                const box = new THREE.Box3().setFromObject(targetObj);
+                const size = new THREE.Vector3();
+                box.getSize(size);
+                const center = new THREE.Vector3();
+                box.getCenter(center);
+
+                const maxDim = Math.max(size.x, size.y, size.z);
+
+                for (let i = 0; i < this.targets.length; i++) {
+                    const targetEntry = this.targets[i];
+                    const spec = this.decoySpecs[i];
+                    const decoyGroup = targetEntry.mesh as THREE.Group;
+
+                    const fallback = decoyGroup.getObjectByName('ProceduralTargetFallback');
+                    if (fallback) {
+                        decoyGroup.remove(fallback);
+                    }
+
+                    const cloneWrapper = new THREE.Group();
+                    cloneWrapper.name = 'CustomTargetModel';
+
+                    const clone = targetObj.clone(true);
+                    clone.visible = true;
+                    clone.position.set(0, 0, 0);
+
+                    // Normalize scale so the 3D target matches the intended ~0.42m target diameter cleanly
+                    const desiredDiameter = spec.planeSize * 1.18;
+                    if (maxDim > 0.001) {
+                        const uniformScale = desiredDiameter / maxDim;
+                        clone.scale.multiplyScalar(uniformScale);
+                    }
+
+                    clone.traverse((c: any) => {
+                        c.visible = true;
+                    });
+
+                    // Re-center the cloned model inside the decoy group
+                    const cloneBox = new THREE.Box3().setFromObject(clone);
+                    const cloneCenter = new THREE.Vector3();
+                    cloneBox.getCenter(cloneCenter);
+                    clone.position.sub(cloneCenter);
+
+                    cloneWrapper.add(clone);
+                    decoyGroup.add(cloneWrapper);
+                }
+
+                console.log('[ShurikenGame] Applied custom target_1.glb to all 9 Shooting Range Targets!');
+            }
+        }
+    }
+
+    /**
+     * Spawns a 3D `shurikens_choosen.glb` clone when available, or falls back to a procedural 4-blade ninja star.
+     */
+    protected override createProjectileMesh(): THREE.Object3D {
+        if (this.isCustomShurikenReady && this.shurikenTemplateObj) {
+            const wrapper = new THREE.Group();
+            wrapper.name = 'ThrownShurikenProjectile';
+
+            const clone = this.shurikenTemplateObj.clone(true);
+            clone.visible = true;
+            clone.position.set(0, 0, 0);
+            clone.traverse((c: any) => {
+                c.visible = true;
+            });
+
+            // Normalize shuriken diameter to ~18cm so it is clearly visible in flight
+            const box = new THREE.Box3().setFromObject(clone);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const desiredSize = 0.18;
+            if (maxDim > 0.001) {
+                clone.scale.multiplyScalar(desiredSize / maxDim);
+            }
+
+            const centeredBox = new THREE.Box3().setFromObject(clone);
+            const center = new THREE.Vector3();
+            centeredBox.getCenter(center);
+            clone.position.sub(center);
+
+            wrapper.add(clone);
+            return wrapper;
+        }
+
+        return super.createProjectileMesh();
+    }
+    // #endregion
 
     /**
      * Activates a specific wave ('NEAR', 'MID', or 'FAR') and hides inactive waves.
@@ -204,6 +391,21 @@ export class ShurikenGame extends BaseShootingGame {
      * Animates the active wave's decoys and keeps them oriented toward the player's position.
      */
     protected override onShootingUpdate(deltaTime: number): void {
+        if (!this.isCustomShurikenReady || !this.isCustomTargetApplied) {
+            this.assetScanTimer += deltaTime;
+            if (this.assetScanTimer >= 0.3) {
+                this.assetScanTimer = 0;
+                this.tryApplyCustomAssets();
+            }
+        }
+
+        // Spin active thrown shurikens rapidly in flight!
+        for (let i = 0; i < this.projectiles.length; i++) {
+            const proj = this.projectiles[i];
+            proj.mesh.rotation.z -= deltaTime * 22.0;
+            proj.mesh.rotation.y += deltaTime * 8.0;
+        }
+
         if (this.phase !== 'ACTIVE_SHOOTING') return;
 
         this.waveAnimTime += deltaTime;
@@ -253,6 +455,7 @@ export class ShurikenGame extends BaseShootingGame {
     }
 
     public override restartTrial(): void {
+        this.tryApplyCustomAssets();
         this.isActive = true;
         this.isCompleted = false;
         this.isTrialWon = false;
@@ -272,6 +475,7 @@ export class ShurikenGame extends BaseShootingGame {
 
         this.resetTimer();
         this.startTimer();
+        this.shootingZone.setVisible(true);
         soundManager.stopOrbLoop();
         if (this.isPlaced && this.container.visible) {
             soundManager.playLevelStart();

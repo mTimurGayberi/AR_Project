@@ -169,9 +169,15 @@ export class ShootingUIController {
         }
     }
 
-    public updateAmmoAndTargets(remainingAmmo: number, maxAmmo: number, hitsCount: number, totalTargets: number): void {
+    public updateAmmoAndTargets(
+        remainingAmmo: number,
+        maxAmmo: number,
+        hitsCount: number,
+        totalTargets: number,
+        targetLabel: string = 'Decoys'
+    ): void {
         if (!this.ammoBadgeEl) return;
-        this.ammoBadgeEl.innerHTML = `🔴 Projectiles: <b>${remainingAmmo} / ${maxAmmo}</b> &nbsp;|&nbsp; 🎯 Decoys: <b>${hitsCount} / ${totalTargets}</b>`;
+        this.ammoBadgeEl.innerHTML = `🔴 Projectiles: <b>${remainingAmmo} / ${maxAmmo}</b> &nbsp;|&nbsp; 🎯 ${targetLabel}: <b>${hitsCount} / ${totalTargets}</b>`;
     }
 
     public setShootButtonReady(ready: boolean): void {
@@ -191,8 +197,12 @@ export class ShootingUIController {
         this.hud.notify(`🥷 Line 1/3: Destroy the 3 front decoys to unlock the next line! (${maxAmmo} shots)`, 'info');
     }
 
-    public showTargetHit(hitsCount: number, totalTargets: number): void {
-        this.hud.notify(`🎯 Hit Decoy! (${hitsCount}/${totalTargets} destroyed)`, 'success');
+    public showMockersStart(maxAmmo: number): void {
+        this.hud.notify(`🎯 Mockers Game: Aim with phone, HOLD [🎯 SHOOT] to curve-charge (0–100), and ring all 3 Sticks! (${maxAmmo} rings)`, 'info');
+    }
+
+    public showTargetHit(hitsCount: number, totalTargets: number, targetLabel: string = 'Decoys'): void {
+        this.hud.notify(`🎯 Hit! (${hitsCount}/${totalTargets} ${targetLabel} completed)`, 'success');
     }
 
     public showWave2Unlocked(): void {
@@ -203,16 +213,28 @@ export class ShootingUIController {
         this.hud.notify('🔥 Line 2 Cleared! Final Line 3 appeared (moving UP/DOWN & LEFT/RIGHT)!', 'info');
     }
 
-    public showAllTargetsCleared(totalTargets: number): void {
-        this.hud.notify(`🌟 All ${totalTargets} Decoys Destroyed! Walk up to or tap the Gem to collect it!`, 'success');
+    public showAllTargetsCleared(totalTargets: number, targetLabel: string = 'Decoys'): void {
+        this.hud.notify(`🌟 All ${totalTargets} ${targetLabel} Completed! Walk up to or tap the Gem to collect it!`, 'success');
     }
 
-    public showOutOfAmmo(hitsCount: number, totalTargets: number): void {
-        this.hud.notify(`❌ Out of projectiles! (${hitsCount}/${totalTargets} decoys hit). Tap ⚙️ Restart to try again!`, 'error');
+    public showOutOfAmmo(hitsCount: number, totalTargets: number, targetLabel: string = 'Decoys'): void {
+        this.hud.notify(`❌ Out of projectiles! (${hitsCount}/${totalTargets} ${targetLabel}). Tap ⚙️ Restart to try again!`, 'error');
     }
 
     public showShurikenVictory(): void {
         this.hud.notify('🎉 VICTORY! You cleared all 3 Decoy Lines and claimed the Shuriken Gem!', 'success');
+    }
+
+    public showMockersVictory(): void {
+        this.hud.notify('🎉 VICTORY! You ringed all 3 Sticks and claimed the Mockers Gem!', 'success');
+    }
+
+    public showStepBackIntoShootingZone(distanceMeters: number): void {
+        this.hud.notify(`⚠️ Stay in place! Step back inside the green Shooting Zone (${distanceMeters.toFixed(1)}m) to shoot!`, 'warning');
+    }
+
+    public showInsideShootingZoneReady(): void {
+        this.hud.notify('✅ Back inside Shooting Zone! Ready to aim and shoot.', 'info');
     }
     // #endregion
 }

@@ -5,6 +5,7 @@ import { gameManager } from "./src/utils/GameManager";
 import { SimonGame } from "./src/games/SimonGame";
 import { ShurikenGame } from "./src/games/ShurikenGame";
 import { GlassBridgeGame } from "./src/games/GlassBridge";
+import { MockersGame } from "./src/games/MockersGame";
 import { GameDropdownOption } from "./src/ui/GameHUD";
 import { uiManager } from "./src/ui/UIManager";
 import { soundManager } from "./src/utils/SoundManager";
@@ -54,6 +55,10 @@ const glassBridgeGame = new GlassBridgeGame({
     revealDuration: 3.0 // Show safe tiles for 3 seconds
 });
 
+const mockersGame = new MockersGame({
+    maxAmmo: 10
+});
+
 /**
  * 10-Game Modular Catalog (3 Columns x 4 Rows: MEMORY | SHOOTING | PUZZLE)
  * As each new game is implemented, plug its instance into `game` below!
@@ -71,7 +76,7 @@ const GAME_CATALOG: GameCatalogEntry[] = [
         gameNumber: 2,
         label: '2. 🥷 Shuriken Throw [Shooting]',
         column: 'SHOOTING',
-        folderCandidates: ['Game_2_Shuriken', 'Game_3_Placeholder_', 'Game_3_[Placeholder] ', 'Game_3_[Placeholder]'],
+        folderCandidates: ['Game_3_ShurikenThrow', 'Game_2_ShurikenThrow', 'Game_2_Shuriken', 'Game_3_Placeholder_', 'Game_3_[Placeholder] ', 'Game_3_[Placeholder]'],
         game: shurikenGame
     },
     {
@@ -91,10 +96,10 @@ const GAME_CATALOG: GameCatalogEntry[] = [
     },
     {
         gameNumber: 5,
-        label: '5. 🕯️ Candle Spark [Shooting]',
+        label: '5. 🎯 Mockers Game [Shooting]',
         column: 'SHOOTING',
-        folderCandidates: ['Game_5_Candle', 'Game_6_Placeholder_', 'Game_6_[Placeholder]  ', 'Game_6_[Placeholder]'],
-        game: null
+        folderCandidates: ['Game_5_Mockers', 'Game_5_Candle', 'Game_6_Placeholder_', 'Game_6_[Placeholder]  ', 'Game_6_[Placeholder]'],
+        game: mockersGame
     },
     {
         gameNumber: 6,
@@ -288,6 +293,28 @@ simonGame.bindCustomSceneNodes({
     lanternTemplate: lanternNode,
     game2Folder: GAME_CATALOG[0].folderNode,
     goalItem: goalNode
+});
+
+// Bind custom 3D nodes for Game 2 (Shuriken Throw: `shurikens_choosen.glb` & `target_1.glb`)
+const shurikenModelNode = sceneNodes['shurikens_choosen.glb']
+                       || sceneNodes.shurikens_choosen_glb
+                       || sceneNodes.shurikens_choosen
+                       || sceneNodes['shurikens_chosen.glb']
+                       || sceneNodes.shurikens_chosen
+                       || sceneNodes.shuriken
+                       || sceneNodes.Shuriken;
+
+const targetModelNode = sceneNodes['target_1.glb']
+                     || sceneNodes.target_1_glb
+                     || sceneNodes.target_1
+                     || sceneNodes.Target_1
+                     || sceneNodes.target
+                     || sceneNodes.Target;
+
+shurikenGame.bindCustomSceneNodes({
+    shurikenTemplate: shurikenModelNode,
+    targetTemplate: targetModelNode,
+    gameFolder: GAME_CATALOG[1].folderNode
 });
 
 // Ensure all folders stay hidden until the player picks a game from the dropdown!

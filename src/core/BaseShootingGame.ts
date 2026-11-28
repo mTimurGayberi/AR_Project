@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BaseMiniGame } from './BaseMiniGame';
 import { CollectibleItem, CollectibleConfig } from './CollectibleItem';
+import { StartZone } from './StartZone';
 import { soundManager } from '../utils/SoundManager';
 import { uiManager } from '../ui/UIManager';
 
@@ -34,8 +35,12 @@ export interface ShootingTargetEntry {
  * BaseShootingGame
  * 
  * Pure 3D Three.js abstract base class for all Column 2 (SHOOTING) mini-games.
- * Delegates all 2D HTML/CSS UI (crosshair, shoot button, charge bar, ammo badge, and notifications)
- * to `uiManager.shootingUI` (`ShootingUIController`).
+ * Features:
+ * - Fixed Shooting Stand Zone (`StartZone` at `(0,0,0)`): Player must stay inside the green
+ *   floor circle to aim and shoot! Stepping outside pauses shooting until they step back in.
+ * - `'TAP'` mode (instant shot on button press — e.g. ShurikenGame)
+ * - `'HOLD_CHARGE'` mode with non-linear power curve (`minCharge = 0` .. `maxCharge = 100`, `currentCharge`)
+ *   and a visible 3D dotted trajectory arc that straightens as charge builds (e.g. MockersGame).
  */
 export abstract class BaseShootingGame extends BaseMiniGame {
     // #region SHARED SHOOTING CONFIGURATION
@@ -45,15 +50,31 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     public fireCooldown: number = 0.45;         // Minimum delay in seconds between shots
     public projectileLifetime: number = 3.0;    // Destroy projectile after 3.0 seconds
     public projectileSpeed: number = 11.0;      // Default speed for TAP mode (m/s)
-    public minChargeSpeed: number = 4.0;        // Min speed for HOLD_CHARGE mode (m/s)
-    public maxChargeSpeed: number = 14.0;       // Max speed for HOLD_CHARGE mode (m/s)
-    public maxChargeTime: number = 1.25;        // Seconds to reach 100% charge
+
+    // Non-linear Hold-to-Charge Force Configuration (0 -> 100)
+    public readonly minCharge: number = 0;
+    public readonly maxCharge: number = 100;
+    public currentCharge: number = 0;           // Live charge intensity (0..100)
+    public chargeCurveExponent: number = 1.65;  // Non-linear ease-in curve
+    public minChargeSpeed: number = 3.2;        // Launch speed at charge = 0 (m/s)
+    public maxChargeSpeed: number = 11.0;       // Launch speed at charge = 100 (m/s)
+    public maxChargeTime: number = 1.45;        // Seconds of holding to reach 100 charge
+    public upwardLobOffset: number = 0.0;       // Extra upward angle boost for lobbed ring/arc throws
+    public showTrajectoryPreview: boolean = false; // Shows 3D dotted arc while holding shoot button
+
     public gravity: number = 1.8;               // Downward acceleration (m/s^2)
     public projectileRadius: number = 0.07;     // Small red orb placeholder radius (7cm)
     public projectileColor: number = 0xff2222;  // Glowing red orb placeholder color
+    public targetLabelPlural: string = 'Decoys';
     // #endregion
 
-    // #region SHARED SHOOTING STATE
+    // #region SHARED SHOOTING STATE & STATIONARY ZONE
+    public shootingZone: StartZone;
+    protected isPlayerInsideZone: boolean = false;
+    private outsideZoneWarnTimer: number = 0;
+    private playerFootMesh!: THREE.Mesh;
+    private playerFootMat!: THREE.MeshStandardMaterial;
+
     protected phase: ShootingGamePhase = 'WAITING_FOR_PLACEMENT';
     protected remainingAmmo: number = 12;
     protected cooldownTimer: number = 0;
@@ -74,14 +95,23 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     protected camera: THREE.Camera | null = null;
     protected tempWorldPos: THREE.Vector3 = new THREE.Vector3();
     protected tempWorldDir: THREE.Vector3 = new THREE.Vector3();
+    protected tempCamRight: THREE.Vector3 = new THREE.Vector3();
+    protected tempCamUp: THREE.Vector3 = new THREE.Vector3();
     protected tempLocalPos: THREE.Vector3 = new THREE.Vector3();
     // #endregion
 
-    // #region 3D GROUPS & REWARD GEM
+    // #region 3D GROUPS, 3D DOTTED TRAJECTORY ARC & REWARD GEM
     public collectible: CollectibleItem;
     protected gemWrapper: THREE.Group = new THREE.Group();
     protected projectilesGroup: THREE.Group = new THREE.Group();
     protected targetsGroup: THREE.Group = new THREE.Group();
+
+    // 3D Dotted Trajectory Arc (18 glowing 3D spheres + connected line so it is 100% visible on iPhone WebGL!)
+    private trajectoryGroup: THREE.Group = new THREE.Group();
+    private trajectoryDots: THREE.Mesh[] = [];
+    private trajectoryLine: THREE.Line | null = null;
+    private trajectoryPositions: Float32Array = new Float32Array(18 * 3);
+    private readonly trajectoryPointsCount: number = 18;
     // #endregion
 
     constructor(
@@ -92,6 +122,13 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         collectibleConfig?: CollectibleConfig
     ) {
         super(id, name, rewardItemId);
+
+        this.shootingZone = new StartZone({
+            triggerRadius: 0.90,
+            padRadius: 0.82,
+            padColor: 0x00ff88,
+            padOpacity: 0.35
+        });
 
         this.collectible = new CollectibleItem(rewardItemId, rewardItemName, {
             pickupRadius: 1.35,
@@ -106,7 +143,212 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         this.targetsGroup.name = `${id}_Targets`;
         this.container.add(this.targetsGroup);
         this.container.add(this.projectilesGroup);
+
+        this.initStationaryShootingZone();
+        this.buildTrajectoryPreviewArc();
     }
+
+    // #region STATIONARY SHOOTING STAND ZONE (PLAYER MUST STAY IN PLACE)
+    private initStationaryShootingZone(): void {
+        this.shootingZone.centerPosition.set(0, 0, 0);
+        this.shootingZone.bindNodes(this.container, {});
+
+        // Player foot indicator disk on the floor so player can see themselves inside the green zone
+        const geo = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24);
+        this.playerFootMat = new THREE.MeshStandardMaterial({
+            color: 0x00d2ff,
+            emissive: 0x00d2ff,
+            emissiveIntensity: 0.6
+        });
+        this.playerFootMesh = new THREE.Mesh(geo, this.playerFootMat);
+        this.playerFootMesh.position.set(0, 0.03, 0);
+        this.playerFootMesh.visible = false;
+        this.container.add(this.playerFootMesh);
+    }
+
+    private updatePlayerShootingZoneStatus(deltaTime: number): void {
+        if (!this.camera) {
+            this.isPlayerInsideZone = true;
+            return;
+        }
+
+        this.container.updateMatrixWorld(true);
+        this.camera.getWorldPosition(this.tempWorldPos);
+        this.tempLocalPos.copy(this.tempWorldPos);
+        this.container.worldToLocal(this.tempLocalPos);
+
+        if (this.playerFootMesh) {
+            this.playerFootMesh.position.set(this.tempLocalPos.x, 0.03, this.tempLocalPos.z);
+        }
+
+        if (this.phase !== 'ACTIVE_SHOOTING') {
+            return;
+        }
+
+        const check = this.shootingZone.checkPlayer(this.tempLocalPos);
+        const wasInside = this.isPlayerInsideZone;
+        this.isPlayerInsideZone = check.isInside;
+
+        if (!this.isPlayerInsideZone) {
+            // Player stepped outside the green Shooting Stand Zone!
+            if (this.playerFootMat) {
+                this.playerFootMat.color.setHex(0xff2222);
+                this.playerFootMat.emissive.setHex(0xff2222);
+            }
+
+            // Cancel any active hold-charge immediately
+            if (this.isCharging) {
+                this.isCharging = false;
+                this.currentCharge = this.minCharge;
+                uiManager.shootingUI.setChargePercent(0);
+                this.trajectoryGroup.visible = false;
+            }
+
+            this.refreshShootButtonVisualState();
+
+            this.outsideZoneWarnTimer += deltaTime;
+            if (wasInside || this.outsideZoneWarnTimer >= 0.75) {
+                this.outsideZoneWarnTimer = 0;
+                uiManager.shootingUI.showStepBackIntoShootingZone(check.distance);
+            }
+        } else if (!wasInside && this.isPlayerInsideZone) {
+            // Player stepped back into the green Shooting Stand Zone!
+            this.outsideZoneWarnTimer = 0;
+            if (this.playerFootMat) {
+                this.playerFootMat.color.setHex(0x00d2ff);
+                this.playerFootMat.emissive.setHex(0x00d2ff);
+            }
+            this.refreshShootButtonVisualState();
+            uiManager.shootingUI.showInsideShootingZoneReady();
+        }
+    }
+    // #endregion
+
+    // #region 3D TRAJECTORY CURVE PREVIEW (3D DOTTED BEADS + LINE THAT STRAIGHTEN WITH CHARGE)
+    private buildTrajectoryPreviewArc(): void {
+        this.trajectoryGroup.name = `${this.id}_TrajectoryArcGroup`;
+        this.trajectoryGroup.visible = false;
+        this.container.add(this.trajectoryGroup);
+
+        // 1. Connecting curve line
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(this.trajectoryPositions, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.65
+        });
+        this.trajectoryLine = new THREE.Line(lineGeo, lineMat);
+        this.trajectoryLine.frustumCulled = false;
+        this.trajectoryGroup.add(this.trajectoryLine);
+
+        // 2. 18 Glowing 3D Beads along the curve (100% visible on iPhone WebGL at any angle!)
+        const dotGeo = new THREE.SphereGeometry(0.024, 10, 10);
+        this.trajectoryDots = [];
+
+        for (let i = 0; i < this.trajectoryPointsCount; i++) {
+            const isLastTip = i === this.trajectoryPointsCount - 1;
+            const dotMat = new THREE.MeshBasicMaterial({
+                color: isLastTip ? 0x10b981 : 0x38bdf8,
+                transparent: true,
+                opacity: isLastTip ? 0.95 : Math.max(0.28, 0.85 - (i / this.trajectoryPointsCount) * 0.5)
+            });
+            const dotMesh = new THREE.Mesh(dotGeo, dotMat);
+            const scale = isLastTip ? 1.55 : Math.max(0.55, 1.0 - (i / this.trajectoryPointsCount) * 0.4);
+            dotMesh.scale.set(scale, scale, scale);
+            dotMesh.frustumCulled = false;
+            this.trajectoryGroup.add(dotMesh);
+            this.trajectoryDots.push(dotMesh);
+        }
+    }
+
+    /**
+     * Computes local spawn point (slightly below & right of camera lens so the 3D arc is clearly visible!)
+     * and local launch velocity vector from the player's live camera look direction.
+     */
+    protected computeLaunchKinematics(speed: number): { spawnLocal: THREE.Vector3; velocityLocal: THREE.Vector3 } | null {
+        if (!this.camera) return null;
+
+        this.container.updateMatrixWorld(true);
+        this.camera.updateMatrixWorld(true);
+
+        this.camera.getWorldPosition(this.tempWorldPos);
+        this.camera.getWorldDirection(this.tempWorldDir);
+
+        // Extract camera right and up vectors so spawn point sits slightly below-right of the lens (like a throwing hand)
+        this.tempCamRight.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+        this.tempCamUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
+
+        const launchDirWorld = this.tempWorldDir.clone();
+        if (this.upwardLobOffset !== 0) {
+            launchDirWorld.y += this.upwardLobOffset;
+        }
+        launchDirWorld.normalize();
+
+        // Spawn 0.32m forward, 0.16m down, and 0.08m right of camera eye so the player sees the curve in 3D perspective!
+        const spawnWorld = this.tempWorldPos.clone()
+            .addScaledVector(this.tempWorldDir, 0.32)
+            .addScaledVector(this.tempCamUp, -0.16)
+            .addScaledVector(this.tempCamRight, 0.08);
+
+        const targetWorld = spawnWorld.clone().addScaledVector(launchDirWorld, speed);
+
+        const spawnLocal = this.container.worldToLocal(spawnWorld);
+        const targetLocal = this.container.worldToLocal(targetWorld);
+        const velocityLocal = targetLocal.sub(spawnLocal);
+
+        return { spawnLocal, velocityLocal };
+    }
+
+    protected getSpeedFromCurrentCharge(): number {
+        const normalizedIntensity = (this.currentCharge - this.minCharge) / (this.maxCharge - this.minCharge);
+        return this.minChargeSpeed + normalizedIntensity * (this.maxChargeSpeed - this.minChargeSpeed);
+    }
+
+    /**
+     * Updates the 18 glowing 3D trajectory dots + curve line while holding `[🎯 SHOOT]`.
+     * At low charge (0), gravity bends the dots sharply downward close to the player;
+     * as charge builds toward 100 along the non-linear curve, the arc stretches out and goes straighter!
+     */
+    protected updateTrajectoryPreviewLine(): void {
+        if (!this.showTrajectoryPreview || !this.isCharging || this.phase !== 'ACTIVE_SHOOTING' || !this.isPlayerInsideZone) {
+            this.trajectoryGroup.visible = false;
+            return;
+        }
+
+        const speed = this.getSpeedFromCurrentCharge();
+        const kinematics = this.computeLaunchKinematics(speed);
+        if (!kinematics) {
+            this.trajectoryGroup.visible = false;
+            return;
+        }
+
+        const { spawnLocal, velocityLocal } = kinematics;
+        const maxPreviewSimTime = 0.78;
+
+        for (let i = 0; i < this.trajectoryPointsCount; i++) {
+            const t = (i / (this.trajectoryPointsCount - 1)) * maxPreviewSimTime;
+            const px = spawnLocal.x + velocityLocal.x * t;
+            const py = spawnLocal.y + velocityLocal.y * t - 0.5 * this.gravity * t * t;
+            const pz = spawnLocal.z + velocityLocal.z * t;
+
+            const idx = i * 3;
+            this.trajectoryPositions[idx] = px;
+            this.trajectoryPositions[idx + 1] = py;
+            this.trajectoryPositions[idx + 2] = pz;
+
+            if (this.trajectoryDots[i]) {
+                this.trajectoryDots[i].position.set(px, py, pz);
+            }
+        }
+
+        if (this.trajectoryLine) {
+            const posAttr = this.trajectoryLine.geometry.getAttribute('position') as THREE.BufferAttribute;
+            posAttr.needsUpdate = true;
+        }
+        this.trajectoryGroup.visible = true;
+    }
+    // #endregion
 
     // #region UI CONTROLLER BINDING
     protected bindShootingUIListeners(): void {
@@ -125,6 +367,9 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     public updateShootingUIVisibility(): void {
         const shouldShow = this.isActive && this.isPlaced && this.container.visible && this.phase === 'ACTIVE_SHOOTING';
         uiManager.shootingUI.setVisible(shouldShow, this.shootingMode === 'HOLD_CHARGE');
+        if (!shouldShow) {
+            this.trajectoryGroup.visible = false;
+        }
         if (shouldShow) {
             this.refreshAmmoBadgeText();
             this.refreshShootButtonVisualState();
@@ -136,7 +381,8 @@ export abstract class BaseShootingGame extends BaseMiniGame {
             this.remainingAmmo,
             this.maxAmmo,
             this.hitsCount,
-            this.targets.length
+            this.targets.length,
+            this.targetLabelPlural
         );
     }
 
@@ -145,15 +391,21 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     }
     // #endregion
 
-    // #region SHOOTING MECHANICS (TAP & HOLD-TO-CHARGE)
+    // #region SHOOTING MECHANICS (TAP & NON-LINEAR HOLD-TO-CHARGE 0..100)
     protected canFireNow(): boolean {
         if (this.phase !== 'ACTIVE_SHOOTING' || this.remainingAmmo <= 0) return false;
+        if (!this.isPlayerInsideZone) return false; // Player MUST stay inside the green Shooting Zone!
         if (this.cooldownTimer > 0) return false;
         if (this.projectiles.length >= this.maxActiveProjectiles) return false;
         return true;
     }
 
     private handleShootButtonDown(): void {
+        if (!this.isPlayerInsideZone) {
+            const dist = this.shootingZone.checkPlayer(this.tempLocalPos).distance;
+            uiManager.shootingUI.showStepBackIntoShootingZone(dist);
+            return;
+        }
         if (!this.canFireNow()) return;
 
         if (this.shootingMode === 'TAP') {
@@ -161,14 +413,18 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         } else {
             this.isCharging = true;
             this.currentChargeTime = 0;
+            this.currentCharge = this.minCharge;
+            uiManager.shootingUI.setChargePercent(this.currentCharge);
+            this.updateTrajectoryPreviewLine();
         }
     }
 
     private handleShootButtonUp(): void {
         if (this.shootingMode === 'HOLD_CHARGE' && this.isCharging) {
             this.isCharging = false;
-            const ratio = Math.min(1, this.currentChargeTime / this.maxChargeTime);
-            const launchSpeed = this.minChargeSpeed + ratio * (this.maxChargeSpeed - this.minChargeSpeed);
+            this.trajectoryGroup.visible = false;
+            const launchSpeed = this.getSpeedFromCurrentCharge();
+            this.currentCharge = this.minCharge;
             uiManager.shootingUI.setChargePercent(0);
             if (this.canFireNow()) {
                 this.fireProjectile(launchSpeed);
@@ -179,32 +435,21 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     protected fireProjectile(speed: number): void {
         if (!this.camera || !this.canFireNow()) return;
 
+        const kinematics = this.computeLaunchKinematics(speed);
+        if (!kinematics) return;
+
         this.remainingAmmo--;
         this.cooldownTimer = this.fireCooldown;
         this.refreshAmmoBadgeText();
         this.refreshShootButtonVisualState();
 
-        this.container.updateMatrixWorld(true);
-        this.camera.updateMatrixWorld(true);
-
-        this.camera.getWorldPosition(this.tempWorldPos);
-        this.camera.getWorldDirection(this.tempWorldDir);
-        this.tempWorldDir.normalize();
-
-        const spawnWorld = this.tempWorldPos.clone().addScaledVector(this.tempWorldDir, 0.25);
-        const targetWorld = spawnWorld.clone().addScaledVector(this.tempWorldDir, speed);
-
-        const spawnLocal = this.container.worldToLocal(spawnWorld);
-        const targetLocal = this.container.worldToLocal(targetWorld);
-        const velocityLocal = targetLocal.sub(spawnLocal);
-
         const mesh = this.createProjectileMesh();
-        mesh.position.copy(spawnLocal);
+        mesh.position.copy(kinematics.spawnLocal);
         this.projectilesGroup.add(mesh);
 
         this.projectiles.push({
             mesh,
-            velocityLocal,
+            velocityLocal: kinematics.velocityLocal,
             age: 0,
             maxLifetime: this.projectileLifetime,
             hitRadius: this.projectileRadius
@@ -225,29 +470,34 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         return new THREE.Mesh(geo, mat);
     }
 
-    protected destroyProjectileAtIndex(index: number): void {
+    protected destroyProjectileAtIndex(index: number, disposeMesh: boolean = true): void {
         const proj = this.projectiles[index];
         if (!proj) return;
-        this.projectilesGroup.remove(proj.mesh);
-        proj.mesh.traverse((child: any) => {
-            if (child.isMesh) {
-                if (child.geometry) child.geometry.dispose();
-                if (Array.isArray(child.material)) {
-                    child.material.forEach((m: any) => m.dispose());
-                } else if (child.material) {
-                    child.material.dispose();
+        if (disposeMesh) {
+            this.projectilesGroup.remove(proj.mesh);
+            proj.mesh.traverse((child: any) => {
+                if (child.isMesh) {
+                    if (child.geometry) child.geometry.dispose();
+                    if (Array.isArray(child.material)) {
+                        child.material.forEach((m: any) => m.dispose());
+                    } else if (child.material) {
+                        child.material.dispose();
+                    }
                 }
-            }
-        });
+            });
+        }
         this.projectiles.splice(index, 1);
     }
 
     protected clearActiveProjectiles(): void {
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
-            this.destroyProjectileAtIndex(i);
+            this.destroyProjectileAtIndex(i, true);
         }
         this.projectiles = [];
         this.cooldownTimer = 0;
+        this.isCharging = false;
+        this.currentCharge = this.minCharge;
+        this.trajectoryGroup.visible = false;
         this.refreshShootButtonVisualState();
     }
     // #endregion
@@ -256,6 +506,9 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     protected onUpdate(deltaTime: number): void {
         if (!this.isPlaced) return;
 
+        // 0. Enforce Stationary Shooting Zone Rule!
+        this.updatePlayerShootingZoneStatus(deltaTime);
+
         if (this.cooldownTimer > 0) {
             this.cooldownTimer = Math.max(0, this.cooldownTimer - deltaTime);
             if (this.cooldownTimer === 0) {
@@ -263,12 +516,18 @@ export abstract class BaseShootingGame extends BaseMiniGame {
             }
         }
 
+        // 1. Update Non-Linear Charge (0 -> 100 along power curve) & 3D Dotted Trajectory Arc
         if (this.shootingMode === 'HOLD_CHARGE' && this.isCharging && this.phase === 'ACTIVE_SHOOTING') {
             this.currentChargeTime = Math.min(this.maxChargeTime, this.currentChargeTime + deltaTime);
-            const pct = (this.currentChargeTime / this.maxChargeTime) * 100;
-            uiManager.shootingUI.setChargePercent(pct);
+            const linearRatio = this.currentChargeTime / this.maxChargeTime;
+            const curvedRatio = Math.pow(linearRatio, this.chargeCurveExponent);
+            this.currentCharge = this.minCharge + curvedRatio * (this.maxCharge - this.minCharge);
+
+            uiManager.shootingUI.setChargePercent(this.currentCharge);
+            this.updateTrajectoryPreviewLine();
         }
 
+        // 2. Update Flying Projectiles
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
             const proj = this.projectiles[i];
             proj.age += deltaTime;
@@ -280,20 +539,25 @@ export abstract class BaseShootingGame extends BaseMiniGame {
             proj.mesh.position.z += proj.velocityLocal.z * deltaTime;
 
             let hitAnyTarget = false;
+            let keepMeshInSceneOnHit = false;
+
             for (let t = 0; t < this.targets.length; t++) {
                 const target = this.targets[t];
                 if (target.isHit || !target.mesh.visible) continue;
 
-                const dist = proj.mesh.position.distanceTo(target.centerLocalPos);
-                if (dist <= target.hitRadius + proj.hitRadius) {
+                if (this.checkProjectileTargetHit(proj, target)) {
                     hitAnyTarget = true;
+                    keepMeshInSceneOnHit = this.onProjectileHitTargetCustom(proj, target);
                     this.handleTargetHit(target);
                     break;
                 }
             }
 
-            if (hitAnyTarget || proj.age >= proj.maxLifetime || proj.mesh.position.y < -0.5) {
-                this.destroyProjectileAtIndex(i);
+            if (hitAnyTarget) {
+                this.destroyProjectileAtIndex(i, !keepMeshInSceneOnHit);
+                this.refreshShootButtonVisualState();
+            } else if (proj.age >= proj.maxLifetime || proj.mesh.position.y < -0.5) {
+                this.destroyProjectileAtIndex(i, true);
                 this.refreshShootButtonVisualState();
             }
         }
@@ -308,12 +572,6 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         }
 
         if (this.phase === 'REWARD_READY' && !this.isTrialWon && this.gemWrapper.visible) {
-            if (this.camera) {
-                this.container.updateMatrixWorld(true);
-                this.camera.getWorldPosition(this.tempWorldPos);
-                this.tempLocalPos.copy(this.tempWorldPos);
-                this.container.worldToLocal(this.tempLocalPos);
-            }
             const collected = this.collectible.update(deltaTime, this.tempLocalPos, this.camera);
             if (collected) {
                 this.onWin();
@@ -321,6 +579,15 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         }
 
         this.onShootingUpdate(deltaTime);
+    }
+
+    protected checkProjectileTargetHit(proj: ActiveProjectile, target: ShootingTargetEntry): boolean {
+        const dist = proj.mesh.position.distanceTo(target.centerLocalPos);
+        return dist <= target.hitRadius + proj.hitRadius;
+    }
+
+    protected onProjectileHitTargetCustom(_proj: ActiveProjectile, _target: ShootingTargetEntry): boolean {
+        return false;
     }
 
     protected onShootingUpdate(_deltaTime: number): void {}
@@ -337,13 +604,14 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         if (this.hitsCount >= this.targets.length) {
             this.clearActiveProjectiles();
             this.phase = 'REWARD_READY';
+            this.shootingZone.setVisible(false);
             this.updateShootingUIVisibility();
             this.gemWrapper.visible = true;
             soundManager.startOrbLoop();
             this.vibrate([120, 60, 160]);
-            uiManager.shootingUI.showAllTargetsCleared(this.targets.length);
+            uiManager.shootingUI.showAllTargetsCleared(this.targets.length, this.targetLabelPlural);
         } else {
-            uiManager.shootingUI.showTargetHit(this.hitsCount, this.targets.length);
+            uiManager.shootingUI.showTargetHit(this.hitsCount, this.targets.length, this.targetLabelPlural);
         }
     }
 
@@ -354,7 +622,7 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         soundManager.playWallCollision();
         this.vibrate([250, 80, 250]);
         this.syncRestartAvailability(true);
-        uiManager.shootingUI.showOutOfAmmo(this.hitsCount, this.targets.length);
+        uiManager.shootingUI.showOutOfAmmo(this.hitsCount, this.targets.length, this.targetLabelPlural);
     }
     // #endregion
 
@@ -379,15 +647,30 @@ export abstract class BaseShootingGame extends BaseMiniGame {
 
     public setPlaced(placed: boolean): void {
         this.isPlaced = placed;
+        if (this.playerFootMesh) {
+            this.playerFootMesh.visible = placed;
+        }
         if (!placed) {
             this.stopTimer();
             soundManager.stopOrbLoop();
             this.clearActiveProjectiles();
             this.phase = 'WAITING_FOR_PLACEMENT';
             this.gemWrapper.visible = false;
+            this.shootingZone.setVisible(true);
             this.updateShootingUIVisibility();
             this.syncRestartAvailability(true);
             return;
+        }
+
+        // Center the green Shooting Stand Zone right under the player's feet when placed!
+        if (this.camera) {
+            this.container.updateMatrixWorld(true);
+            this.camera.getWorldPosition(this.tempWorldPos);
+            this.tempLocalPos.copy(this.tempWorldPos);
+            this.container.worldToLocal(this.tempLocalPos);
+            this.shootingZone.centerPosition.set(this.tempLocalPos.x, 0, this.tempLocalPos.z);
+            this.shootingZone.bindNodes(this.container, {});
+            this.isPlayerInsideZone = true;
         }
 
         if (this.isActive && this.container.visible) {

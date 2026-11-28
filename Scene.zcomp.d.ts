@@ -71,11 +71,6 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		Game_3_Placeholder_: Group_0 & {
-			behaviors: {
-
-			}
-		},
 		Game_4_Placeholder_: Group_0 & {
 			behaviors: {
 
@@ -171,6 +166,11 @@ declare class Comp extends ZComponent {
 
 			}
 		},
+		lantern_glb: GLTF_6 & {
+			behaviors: {
+
+			}
+		},
 		mazeFloor_glb: GLTF_6 & {
 			behaviors: {
 
@@ -186,7 +186,17 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		lantern_glb: GLTF_6 & {
+		Game_3_ShurikenThrow: Group_0 & {
+			behaviors: {
+
+			}
+		},
+		shurikens_choosen_glb: GLTF_6 & {
+			behaviors: {
+
+			}
+		},
+		target_1_glb: GLTF_6 & {
 			behaviors: {
 
 			}

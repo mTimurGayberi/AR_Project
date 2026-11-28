@@ -31,7 +31,7 @@
 		"Game_2_Simon": {
 			"34ca056c7ccf43ed8c5a78282d47af57": true
 		},
-		"Game_3_[Placeholder] ": {
+		"Game_3_ShurikenThrow": {
 			"970d9e2ba0ea4d13beb8ede9673a08fa": true
 		},
 		"Game_4_[Placeholder]  ": {
@@ -105,6 +105,12 @@
 		},
 		"rocks1.glb": {
 			"6388aa3daa1144e580e28dc330161dc8": true
+		},
+		"shurikens_choosen.glb": {
+			"e1625c06a72748d4a55631f15276999f": true
+		},
+		"target_1.glb": {
+			"fb776c0113924c9fa1ca8b0cdf7c59ab": true
 		}
 	},
 	"entitiesByScriptName": {
@@ -135,7 +141,7 @@
 		"Game_2_Simon": {
 			"34ca056c7ccf43ed8c5a78282d47af57": true
 		},
-		"Game_3_Placeholder_": {
+		"Game_3_ShurikenThrow": {
 			"970d9e2ba0ea4d13beb8ede9673a08fa": true
 		},
 		"Game_4_Placeholder_": {
@@ -206,6 +212,12 @@
 		},
 		"rocks1_glb": {
 			"6388aa3daa1144e580e28dc330161dc8": true
+		},
+		"shurikens_choosen_glb": {
+			"e1625c06a72748d4a55631f15276999f": true
+		},
+		"target_1_glb": {
+			"fb776c0113924c9fa1ca8b0cdf7c59ab": true
 		}
 	},
 	"entityConstructorProps": {
@@ -272,6 +284,9 @@
 		},
 		"d9032989194b452780c5b695a4c33625": {
 		},
+		"e1625c06a72748d4a55631f15276999f": {
+			"source": "file://./shurikens_choosen.glb"
+		},
 		"e7205bb4e192484282c0ea63e91abac7": {
 			"source": "file://./mazeFloor.glb"
 		},
@@ -283,6 +298,9 @@
 		"ef58d7d572f244dd99ff82af20165930": {
 		},
 		"f5a03bfbdcad4b5ab052073465fc7632": {
+		},
+		"fb776c0113924c9fa1ca8b0cdf7c59ab": {
+			"source": "file://./target_1.glb"
 		},
 		"fc841e8c912b41dab161d8b7d997e587": {
 			"source": "file://./lantern.glb"
@@ -475,6 +493,13 @@
 		},
 		"d9032989194b452780c5b695a4c33625": {
 		},
+		"e1625c06a72748d4a55631f15276999f": {
+			"scale": [
+				0.1,
+				0.1,
+				0.1
+			]
+		},
 		"e7205bb4e192484282c0ea63e91abac7": {
 			"position": [
 				0,
@@ -497,6 +522,13 @@
 			"far": 2000
 		},
 		"f5a03bfbdcad4b5ab052073465fc7632": {
+		},
+		"fb776c0113924c9fa1ca8b0cdf7c59ab": {
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
 		},
 		"fc841e8c912b41dab161d8b7d997e587": {
 			"position": [
@@ -680,12 +712,12 @@
 		},
 		"970d9e2ba0ea4d13beb8ede9673a08fa": {
 			"id": "970d9e2ba0ea4d13beb8ede9673a08fa",
-			"label": "Game_3_[Placeholder] ",
+			"label": "Game_3_ShurikenThrow",
 			"parent": {
-				"id": "7cbeb4f4351046cca1dfb5003bebc0f7",
-				"order": "a0V"
+				"id": "74e22589ff25426c9dba5990ade3a754",
+				"order": "Zy"
 			},
-			"scriptName": "Game_3_Placeholder_",
+			"scriptName": "Game_3_ShurikenThrow",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"a3edba89668642ff9de207484ca2395d": {
@@ -789,6 +821,16 @@
 			"scriptName": "Game_7_Placeholder_",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
+		"e1625c06a72748d4a55631f15276999f": {
+			"id": "e1625c06a72748d4a55631f15276999f",
+			"label": "shurikens_choosen.glb",
+			"parent": {
+				"id": "970d9e2ba0ea4d13beb8ede9673a08fa",
+				"order": "a0"
+			},
+			"scriptName": "shurikens_choosen_glb",
+			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
+		},
 		"e7205bb4e192484282c0ea63e91abac7": {
 			"id": "e7205bb4e192484282c0ea63e91abac7",
 			"label": "mazeFloor.glb",
@@ -838,6 +880,16 @@
 			},
 			"scriptName": "Game_5_Placeholder_",
 			"type": "@zcomponent/three/lib/components/Group#Group"
+		},
+		"fb776c0113924c9fa1ca8b0cdf7c59ab": {
+			"id": "fb776c0113924c9fa1ca8b0cdf7c59ab",
+			"label": "target_1.glb",
+			"parent": {
+				"id": "970d9e2ba0ea4d13beb8ede9673a08fa",
+				"order": "Zz"
+			},
+			"scriptName": "target_1_glb",
+			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
 		"fc841e8c912b41dab161d8b7d997e587": {
 			"id": "fc841e8c912b41dab161d8b7d997e587",

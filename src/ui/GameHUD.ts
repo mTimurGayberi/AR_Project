@@ -56,7 +56,7 @@ export class GameHUD {
         { gameNumber: 2,  label: '2. 🥷 Shuriken Throw [Shooting]',  enabled: true },
         { gameNumber: 3,  label: '3. 🖼️ Paintings [Puzzle]',         enabled: false },
         { gameNumber: 4,  label: '4. 🌉 Glass Bridge [Memory]',      enabled: true },
-        { gameNumber: 5,  label: '5. 🕯️ Candle Spark [Shooting]',    enabled: false },
+        { gameNumber: 5,  label: '5. 🎯 Mockers Game [Shooting]',    enabled: true },
         { gameNumber: 6,  label: '6. 📦 Boxes [Puzzle]',             enabled: false },
         { gameNumber: 7,  label: '7. 🍜 Cooking [Memory]',           enabled: false },
         { gameNumber: 8,  label: '8. 🍙 Feed the Master [Shooting]', enabled: false },
