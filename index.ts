@@ -4,8 +4,10 @@ import { default as Scene } from "./Scene.zcomp";
 import { gameManager } from "./src/utils/GameManager";
 import { SimonGame } from "./src/games/SimonGame";
 import { ShurikenGame } from "./src/games/ShurikenGame";
+import { FindDifferenceGame } from "./src/games/FindDifferenceGame";
 import { GlassBridgeGame } from "./src/games/GlassBridge";
 import { MockersGame } from "./src/games/MockersGame";
+import { FeedMasterGame } from "./src/games/FeedMasterGame";
 import { GameDropdownOption } from "./src/ui/GameHUD";
 import { uiManager } from "./src/ui/UIManager";
 import { soundManager } from "./src/utils/SoundManager";
@@ -38,7 +40,7 @@ interface GameCatalogEntry {
 // 1. Access Central UIManager & Global GameHUD
 const hud = uiManager.hud;
 
-// 2. Instantiate Active Mini-Games (MazeGame is muted/parked on the side)
+// 2. Instantiate Active Mini-Games (MazeGame & FindDifferenceGame are muted/parked on the side)
 const simonGame = new SimonGame({
     totalRounds: 3,
     startingSequenceLength: 3 // Round 1 = 3 flashes, Round 2 = 4, Round 3 = 5
@@ -49,6 +51,12 @@ const shurikenGame = new ShurikenGame({
     projectileSpeed: 12.5
 });
 
+const findDifferenceGame = new FindDifferenceGame({
+    timeLimitSeconds: 60,
+    wrongPenaltySeconds: 15,
+    totalDifferences: 6
+});
+
 const glassBridgeGame = new GlassBridgeGame({
     rows: 6,
     cols: 2,
@@ -57,6 +65,14 @@ const glassBridgeGame = new GlassBridgeGame({
 
 const mockersGame = new MockersGame({
     maxAmmo: 10
+});
+
+const feedMasterGame = new FeedMasterGame({
+    maxAmmo: 12,
+    requiredHits: 9,
+    flightDelaySeconds: 0.44,
+    minSpinSpeed: 1.05,
+    maxSpinSpeed: 3.15
 });
 
 /**
@@ -76,15 +92,15 @@ const GAME_CATALOG: GameCatalogEntry[] = [
         gameNumber: 2,
         label: '2. 🥷 Shuriken Throw [Shooting]',
         column: 'SHOOTING',
-        folderCandidates: ['Game_3_ShurikenThrow', 'Game_2_ShurikenThrow', 'Game_2_Shuriken', 'Game_3_Placeholder_', 'Game_3_[Placeholder] ', 'Game_3_[Placeholder]'],
+        folderCandidates: ['Game_3_ShurikenThrow', 'Game_2_Shuriken', 'Game_3_Placeholder_', 'Game_3_[Placeholder] ', 'Game_3_[Placeholder]'],
         game: shurikenGame
     },
     {
         gameNumber: 3,
         label: '3. 🖼️ Paintings [Puzzle]',
         column: 'PUZZLE',
-        folderCandidates: ['Game_3_Paintings', 'Game_4_Placeholder_', 'Game_4_[Placeholder]  ', 'Game_4_[Placeholder]'],
-        game: null
+        folderCandidates: ['Game_4_DifferenceSpot', 'Game_3_Paintings', 'Game_4_Placeholder_', 'Game_4_[Placeholder]  ', 'Game_4_[Placeholder]'],
+        game: findDifferenceGame
     },
     // Row 2
     {
@@ -120,8 +136,8 @@ const GAME_CATALOG: GameCatalogEntry[] = [
         gameNumber: 8,
         label: '8. 🍙 Feed the Master [Shooting]',
         column: 'SHOOTING',
-        folderCandidates: ['Game_8_FeedMaster', 'Game_9_Placeholder_', 'Game_9_[Placeholder]  ', 'Game_9_[Placeholder]'],
-        game: null
+        folderCandidates: ['Game_8_FeedTheMaster', 'Game_8_FeedMaster', 'Game_9_Placeholder_', 'Game_9_[Placeholder]  ', 'Game_9_[Placeholder]'],
+        game: feedMasterGame
     },
     {
         gameNumber: 9,
@@ -242,8 +258,11 @@ const setFolderVisible = (zNode: any, visible: boolean) => {
     }
 };
 
-// Permanently mute/hide legacy Maze folder (`Game_1_Maze`)
+// Permanently mute/hide legacy Maze folder (`Game_1_Maze`) and `Game_4_DifferenceSpot`
 setFolderVisible(legacyMazeNode, false);
+if (sceneNodes.Game_4_DifferenceSpot) {
+    setFolderVisible(sceneNodes.Game_4_DifferenceSpot, false);
+}
 
 // Hide all placeholder folders (Game 2..10) at startup
 for (let i = 1; i <= 10; i++) {
@@ -260,6 +279,17 @@ for (let i = 1; i <= 10; i++) {
     }
 }
 
+// Check if a folder node is actually inside `UserPlacementAnchorGroup._innerGroup`
+const isInsidePlacementAnchor = (obj: THREE.Object3D | null | undefined): boolean => {
+    if (!obj || !placementInnerGroup) return false;
+    let curr: THREE.Object3D | null = obj;
+    while (curr) {
+        if (curr === placementInnerGroup) return true;
+        curr = curr.parent;
+    }
+    return false;
+};
+
 // Resolve each catalog entry's folder and initialize its game container
 for (const entry of GAME_CATALOG) {
     for (const candidateName of entry.folderCandidates) {
@@ -271,7 +301,10 @@ for (const entry of GAME_CATALOG) {
     setFolderVisible(entry.folderNode, false);
 
     if (entry.game) {
-        const targetContainer = entry.folderNode?.element || placementInnerGroup;
+        // Use entry.folderNode.element ONLY if that folder is inside UserPlacementAnchorGroup!
+        // Otherwise (e.g. Game 4 & 5 whose placeholder folders are under Ground_Anchor), attach directly to placementInnerGroup!
+        const folderEl = entry.folderNode?.element;
+        const targetContainer = (folderEl && isInsidePlacementAnchor(folderEl)) ? folderEl : placementInnerGroup;
         entry.game.init(targetContainer);
         entry.game.container.visible = false;
     }
@@ -317,6 +350,53 @@ shurikenGame.bindCustomSceneNodes({
     gameFolder: GAME_CATALOG[1].folderNode
 });
 
+// Bind custom 2D/3D PNG image nodes for Game 3 (Spot the Differences Paintings: `original.png`, `dif1.png`..`dif6.png`)
+const originalPaintingNode = sceneNodes.original_png
+                          || sceneNodes['original.png']
+                          || sceneNodes.original
+                          || sceneNodes.Original;
+
+const diffLayerNodes = [
+    sceneNodes.dif1_png || sceneNodes['dif1.png'] || null,
+    sceneNodes.dif2_png || sceneNodes['dif2.png'] || null,
+    sceneNodes.dif3_png || sceneNodes['dif3.png'] || null,
+    sceneNodes.dif4_png || sceneNodes['dif4.png'] || null,
+    sceneNodes.dif5_png || sceneNodes['dif5.png'] || null,
+    sceneNodes.dif6_png || sceneNodes['dif6.png'] || null,
+];
+
+findDifferenceGame.bindCustomSceneNodes({
+    originalNode: originalPaintingNode,
+    diffNodes: diffLayerNodes,
+    gameFolder: GAME_CATALOG[2].folderNode
+});
+
+// Bind custom 3D GLB nodes for Game 8 (Feed the Master: `master.glb` & `sushi.glb`)
+const masterModelNode = sceneNodes['master.glb']
+                     || sceneNodes.master_glb
+                     || sceneNodes.master
+                     || sceneNodes.Master
+                     || sceneNodes['Master.glb']
+                     || sceneNodes['sensei.glb']
+                     || sceneNodes.sensei_glb
+                     || sceneNodes.sensei
+                     || sceneNodes.Sensei;
+
+const sushiModelNode = sceneNodes['sushi.glb']
+                    || sceneNodes.sushi_glb
+                    || sceneNodes.sushi
+                    || sceneNodes.Sushi
+                    || sceneNodes['Sushi.glb']
+                    || sceneNodes['maki.glb']
+                    || sceneNodes.maki_glb
+                    || sceneNodes.maki;
+
+feedMasterGame.bindCustomSceneNodes({
+    masterTemplate: masterModelNode,
+    sushiTemplate: sushiModelNode,
+    gameFolder: GAME_CATALOG[7].folderNode
+});
+
 // Ensure all folders stay hidden until the player picks a game from the dropdown!
 for (const entry of GAME_CATALOG) {
     setFolderVisible(entry.folderNode, false);
@@ -355,6 +435,7 @@ hud.onGameSelected = (gameNumber: number) => {
                 entry.game.isActive = false;
                 entry.game.container.visible = false;
                 (entry.game as any).updateShootingUIVisibility?.();
+                (entry.game as any).updatePuzzleUIVisibility?.();
             }
         }
     }

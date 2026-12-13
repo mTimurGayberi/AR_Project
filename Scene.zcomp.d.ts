@@ -11,6 +11,7 @@ import { ShadowPlane as ShadowPlane_7 } from "@zcomponent/three/lib/components/m
 import { UserPlacementAnchorGroup as UserPlacementAnchorGroup_8 } from "@zcomponent/zappar-three/lib/components/anchorgroups/UserPlacementAnchorGroup";
 import { WorldTracker as WorldTracker_9 } from "@zcomponent/zappar-three/lib/components/trackers/WorldTracker";
 import { ZapparCamera as ZapparCamera_10 } from "@zcomponent/zappar-three/lib/components/cameras/Camera";
+import { Image as Image_11 } from "@zcomponent/three/lib/components/Image";
 
 interface ConstructorProps {
 
@@ -71,7 +72,12 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		Game_4_Placeholder_: Group_0 & {
+		Game_3_ShurikenThrow: Group_0 & {
+			behaviors: {
+
+			}
+		},
+		Game_4_DifferenceSpot: Group_0 & {
 			behaviors: {
 
 			}
@@ -81,17 +87,7 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		Game_6_Placeholder_: Group_0 & {
-			behaviors: {
-
-			}
-		},
 		Game_7_Placeholder_: Group_0 & {
-			behaviors: {
-
-			}
-		},
-		Game_8_Placeholder_: Group_0 & {
 			behaviors: {
 
 			}
@@ -146,6 +142,36 @@ declare class Comp extends ZComponent {
 
 			}
 		},
+		dif1_png: Image_11 & {
+			behaviors: {
+
+			}
+		},
+		dif2_png: Image_11 & {
+			behaviors: {
+
+			}
+		},
+		dif3_png: Image_11 & {
+			behaviors: {
+
+			}
+		},
+		dif4_png: Image_11 & {
+			behaviors: {
+
+			}
+		},
+		dif5_png: Image_11 & {
+			behaviors: {
+
+			}
+		},
+		dif6_png: Image_11 & {
+			behaviors: {
+
+			}
+		},
 		flag: GLTF_6 & {
 			behaviors: {
 
@@ -181,12 +207,12 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		rocks1_glb: GLTF_6 & {
+		original_png: Image_11 & {
 			behaviors: {
 
 			}
 		},
-		Game_3_ShurikenThrow: Group_0 & {
+		rocks1_glb: GLTF_6 & {
 			behaviors: {
 
 			}
@@ -197,6 +223,26 @@ declare class Comp extends ZComponent {
 			}
 		},
 		target_1_glb: GLTF_6 & {
+			behaviors: {
+
+			}
+		},
+		sushi_glb: GLTF_6 & {
+			behaviors: {
+
+			}
+		},
+		Game_6_Placeholder: Group_0 & {
+			behaviors: {
+
+			}
+		},
+		Game_8_FeedTheMaster: Group_0 & {
+			behaviors: {
+
+			}
+		},
+		master_glb: GLTF_6 & {
 			behaviors: {
 
 			}

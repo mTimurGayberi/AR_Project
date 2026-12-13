@@ -338,19 +338,11 @@ export class MockersGame extends BaseShootingGame {
             }
         }
 
-        this.resetTimer();
-        this.startTimer();
-        this.shootingZone.setVisible(true);
-        soundManager.stopOrbLoop();
-        if (this.isPlaced && this.container.visible) {
-            soundManager.playLevelStart();
-        }
+        // Require player to stand inside the green Start Zone at (0,0,0) to start & show [🎯 SHOOT]!
+        this.enterStartZoneGateOrBeginShooting();
+    }
 
-        this.phase = 'ACTIVE_SHOOTING';
-        this.bindShootingUIListeners();
-        this.updateShootingUIVisibility();
-        this.syncRestartAvailability(true);
-
+    protected override onShootingTrialStartedInZone(): void {
         uiManager.shootingUI.showMockersStart(this.maxAmmo);
     }
 

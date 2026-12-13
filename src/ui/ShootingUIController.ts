@@ -161,11 +161,22 @@ export class ShootingUIController {
     // #endregion
 
     // #region UI STATE CONTROLS
-    public setVisible(visible: boolean, showChargeBar: boolean = false): void {
+    public setVisible(
+        visible: boolean,
+        showChargeBar: boolean = false,
+        showCrosshair: boolean = true,
+        shootButtonLabel: string = '🎯 SHOOT'
+    ): void {
         if (!this.rootEl) return;
         this.rootEl.style.display = visible ? 'block' : 'none';
+        if (this.crosshairEl) {
+            this.crosshairEl.style.display = (visible && showCrosshair) ? 'flex' : 'none';
+        }
         if (this.chargeBarContainer) {
             this.chargeBarContainer.style.display = (visible && showChargeBar) ? 'block' : 'none';
+        }
+        if (this.shootBtnEl && this.shootBtnEl.innerText !== shootButtonLabel) {
+            this.shootBtnEl.innerText = shootButtonLabel;
         }
     }
 
@@ -201,6 +212,18 @@ export class ShootingUIController {
         this.hud.notify(`🎯 Mockers Game: Aim with phone, HOLD [🎯 SHOOT] to curve-charge (0–100), and ring all 3 Sticks! (${maxAmmo} rings)`, 'info');
     }
 
+    public showFeedMasterStart(maxAmmo: number, requiredHits: number): void {
+        this.hud.notify(`🍙 Feed the Master: Time your shots! Launch ${requiredHits} sushi into Master's spinning mouth (${maxAmmo} tries)!`, 'info');
+    }
+
+    public showFeedMasterHit(hitsCount: number, requiredHits: number): void {
+        this.hud.notify(`😋 YUM! Direct mouth hit! (${hitsCount}/${requiredHits} fed — wheel speeding up!)`, 'success');
+    }
+
+    public showFeedMasterMiss(remainingAmmo: number): void {
+        this.hud.notify(`💥 Splat! Missed Master's mouth! (${remainingAmmo} sushi left — lead your timing!)`, 'warning');
+    }
+
     public showTargetHit(hitsCount: number, totalTargets: number, targetLabel: string = 'Decoys'): void {
         this.hud.notify(`🎯 Hit! (${hitsCount}/${totalTargets} ${targetLabel} completed)`, 'success');
     }
@@ -229,12 +252,20 @@ export class ShootingUIController {
         this.hud.notify('🎉 VICTORY! You ringed all 3 Sticks and claimed the Mockers Gem!', 'success');
     }
 
+    public showFeedMasterVictory(): void {
+        this.hud.notify('🎉 VICTORY! Master is full and happy! You claimed the Feed the Master Gem!', 'success');
+    }
+
     public showStepBackIntoShootingZone(distanceMeters: number): void {
-        this.hud.notify(`⚠️ Stay in place! Step back inside the green Shooting Zone (${distanceMeters.toFixed(1)}m) to shoot!`, 'warning');
+        this.hud.notify(`⚠️ Step into the green Start Zone (${distanceMeters.toFixed(1)}m) to reveal [🎯 SHOOT]!`, 'warning');
+    }
+
+    public showWalkToStartZoneToBegin(distanceMeters: number): void {
+        this.hud.notify(`🚩 Walk into the green Start Area (${distanceMeters.toFixed(1)}m) to start the game and shoot!`, 'info');
     }
 
     public showInsideShootingZoneReady(): void {
-        this.hud.notify('✅ Back inside Shooting Zone! Ready to aim and shoot.', 'info');
+        this.hud.notify('✅ Inside Start Zone! Aim and press [🎯 SHOOT].', 'info');
     }
     // #endregion
 }

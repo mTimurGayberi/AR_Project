@@ -9,6 +9,7 @@ export type ShootingMode = 'TAP' | 'HOLD_CHARGE';
 
 export type ShootingGamePhase =
     | 'WAITING_FOR_PLACEMENT'
+    | 'WAITING_AT_START_ZONE'
     | 'ACTIVE_SHOOTING'
     | 'OUT_OF_AMMO_FAILED'
     | 'REWARD_READY'
@@ -66,6 +67,8 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     public projectileRadius: number = 0.07;     // Small red orb placeholder radius (7cm)
     public projectileColor: number = 0xff2222;  // Glowing red orb placeholder color
     public targetLabelPlural: string = 'Decoys';
+    public showScreenCrosshair: boolean = true; // Set false for games with a 3D world-space aim reticle
+    public shootButtonLabel: string = '🎯 SHOOT';
     // #endregion
 
     // #region SHARED SHOOTING STATE & STATIONARY ZONE
@@ -148,12 +151,12 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         this.buildTrajectoryPreviewArc();
     }
 
-    // #region STATIONARY SHOOTING STAND ZONE (PLAYER MUST STAY IN PLACE)
+    // #region STATIONARY SHOOTING STAND ZONE (PLAYER MUST STAND IN GREEN START ZONE at (0,0,0) TO START & SHOOT)
     private initStationaryShootingZone(): void {
         this.shootingZone.centerPosition.set(0, 0, 0);
         this.shootingZone.bindNodes(this.container, {});
 
-        // Player foot indicator disk on the floor so player can see themselves inside the green zone
+        // Player foot indicator disk on the floor so player can see themselves relative to the green Start Zone at (0,0,0)
         const geo = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24);
         this.playerFootMat = new THREE.MeshStandardMaterial({
             color: 0x00d2ff,
@@ -166,31 +169,61 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         this.container.add(this.playerFootMesh);
     }
 
+    protected updatePlayerLocalPositionFromCamera(): THREE.Vector3 {
+        if (this.camera) {
+            this.container.updateMatrixWorld(true);
+            this.camera.getWorldPosition(this.tempWorldPos);
+            this.tempLocalPos.copy(this.tempWorldPos);
+            this.container.worldToLocal(this.tempLocalPos);
+        }
+        return this.tempLocalPos;
+    }
+
+    /**
+     * Checks if the player is standing inside the green Start Zone (`(0,0,0)`).
+     * - If in `WAITING_AT_START_ZONE`: walking into the green Start Zone starts the game (`beginActiveShootingFromStartZone()`)!
+     * - If in `ACTIVE_SHOOTING`:
+     *   - Stepping outside the green Start Zone immediately HIDES the `[🎯 SHOOT]` button (`updateShootingUIVisibility()`)!
+     *   - Stepping back inside the green Start Zone SHOWS the `[🎯 SHOOT]` button again!
+     */
     private updatePlayerShootingZoneStatus(deltaTime: number): void {
         if (!this.camera) {
             this.isPlayerInsideZone = true;
             return;
         }
 
-        this.container.updateMatrixWorld(true);
-        this.camera.getWorldPosition(this.tempWorldPos);
-        this.tempLocalPos.copy(this.tempWorldPos);
-        this.container.worldToLocal(this.tempLocalPos);
+        this.updatePlayerLocalPositionFromCamera();
 
         if (this.playerFootMesh) {
             this.playerFootMesh.position.set(this.tempLocalPos.x, 0.03, this.tempLocalPos.z);
+        }
+
+        // Fixed green Start Zone is always centered at (0, 0, 0), just like Glass Bridge!
+        this.shootingZone.centerPosition.set(0, 0, 0);
+        const check = this.shootingZone.checkPlayer(this.tempLocalPos);
+        const wasInside = this.isPlayerInsideZone;
+        this.isPlayerInsideZone = check.isInside;
+
+        // 1. Waiting for player to walk into the green Start Zone at (0,0,0) to start the shooting game!
+        if (this.phase === 'WAITING_AT_START_ZONE') {
+            if (this.isPlayerInsideZone) {
+                this.beginActiveShootingFromStartZone();
+            } else {
+                this.outsideZoneWarnTimer += deltaTime;
+                if (this.outsideZoneWarnTimer >= 1.2) {
+                    this.outsideZoneWarnTimer = 0;
+                    uiManager.shootingUI.showWalkToStartZoneToBegin(check.distance);
+                }
+            }
+            return;
         }
 
         if (this.phase !== 'ACTIVE_SHOOTING') {
             return;
         }
 
-        const check = this.shootingZone.checkPlayer(this.tempLocalPos);
-        const wasInside = this.isPlayerInsideZone;
-        this.isPlayerInsideZone = check.isInside;
-
+        // 2. During ACTIVE_SHOOTING: hide `[🎯 SHOOT]` button whenever player is outside the green Start Zone!
         if (!this.isPlayerInsideZone) {
-            // Player stepped outside the green Shooting Stand Zone!
             if (this.playerFootMat) {
                 this.playerFootMat.color.setHex(0xff2222);
                 this.playerFootMat.emissive.setHex(0xff2222);
@@ -204,24 +237,55 @@ export abstract class BaseShootingGame extends BaseMiniGame {
                 this.trajectoryGroup.visible = false;
             }
 
-            this.refreshShootButtonVisualState();
+            // Hide the Shoot button & shooting overlay while outside the green Start Zone!
+            if (wasInside) {
+                this.updateShootingUIVisibility();
+            }
 
             this.outsideZoneWarnTimer += deltaTime;
-            if (wasInside || this.outsideZoneWarnTimer >= 0.75) {
+            if (wasInside || this.outsideZoneWarnTimer >= 0.85) {
                 this.outsideZoneWarnTimer = 0;
                 uiManager.shootingUI.showStepBackIntoShootingZone(check.distance);
             }
         } else if (!wasInside && this.isPlayerInsideZone) {
-            // Player stepped back into the green Shooting Stand Zone!
+            // Player stepped back into the green Start Zone -> Show the Shoot button again!
             this.outsideZoneWarnTimer = 0;
             if (this.playerFootMat) {
                 this.playerFootMat.color.setHex(0x00d2ff);
                 this.playerFootMat.emissive.setHex(0x00d2ff);
             }
-            this.refreshShootButtonVisualState();
+            this.updateShootingUIVisibility();
             uiManager.shootingUI.showInsideShootingZoneReady();
         }
     }
+
+    /**
+     * Transitions from `WAITING_AT_START_ZONE` (or `restartTrial` when already inside the green Start Zone)
+     * into `ACTIVE_SHOOTING`, starts the timer, plays start audio, and reveals the `[🎯 SHOOT]` button!
+     */
+    protected beginActiveShootingFromStartZone(): void {
+        this.phase = 'ACTIVE_SHOOTING';
+        this.outsideZoneWarnTimer = 0;
+        if (this.playerFootMat) {
+            this.playerFootMat.color.setHex(0x00d2ff);
+            this.playerFootMat.emissive.setHex(0x00d2ff);
+        }
+        this.resetTimer();
+        this.startTimer();
+        soundManager.stopOrbLoop();
+        if (this.isPlaced && this.container.visible) {
+            soundManager.playLevelStart();
+        }
+        this.bindShootingUIListeners();
+        this.updateShootingUIVisibility();
+        this.syncRestartAvailability(true);
+        this.onShootingTrialStartedInZone();
+    }
+
+    /**
+     * Subclasses override this hook to show their specific start prompt when the player enters the green Start Zone.
+     */
+    protected onShootingTrialStartedInZone(): void {}
     // #endregion
 
     // #region 3D TRAJECTORY CURVE PREVIEW (3D DOTTED BEADS + LINE THAT STRAIGHTEN WITH CHARGE)
@@ -365,8 +429,19 @@ export abstract class BaseShootingGame extends BaseMiniGame {
     }
 
     public updateShootingUIVisibility(): void {
-        const shouldShow = this.isActive && this.isPlaced && this.container.visible && this.phase === 'ACTIVE_SHOOTING';
-        uiManager.shootingUI.setVisible(shouldShow, this.shootingMode === 'HOLD_CHARGE');
+        const shouldShow =
+            this.isActive &&
+            this.isPlaced &&
+            this.container.visible &&
+            this.phase === 'ACTIVE_SHOOTING' &&
+            this.isPlayerInsideZone;
+
+        uiManager.shootingUI.setVisible(
+            shouldShow,
+            this.shootingMode === 'HOLD_CHARGE',
+            this.showScreenCrosshair,
+            this.shootButtonLabel
+        );
         if (!shouldShow) {
             this.trajectoryGroup.visible = false;
         }
@@ -376,12 +451,16 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         }
     }
 
+    protected getRequiredHitsCount(): number {
+        return this.targets.length;
+    }
+
     protected refreshAmmoBadgeText(): void {
         uiManager.shootingUI.updateAmmoAndTargets(
             this.remainingAmmo,
             this.maxAmmo,
             this.hitsCount,
-            this.targets.length,
+            this.getRequiredHitsCount(),
             this.targetLabelPlural
         );
     }
@@ -564,9 +643,9 @@ export abstract class BaseShootingGame extends BaseMiniGame {
 
         if (
             this.phase === 'ACTIVE_SHOOTING' &&
-            this.remainingAmmo <= 0 &&
             this.projectiles.length === 0 &&
-            this.hitsCount < this.targets.length
+            this.hitsCount < this.getRequiredHitsCount() &&
+            this.remainingAmmo < (this.getRequiredHitsCount() - this.hitsCount)
         ) {
             this.handleOutOfAmmoFailure();
         }
@@ -601,7 +680,8 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         soundManager.playSimonTone(this.hitsCount % 4, false);
         this.vibrate(60);
 
-        if (this.hitsCount >= this.targets.length) {
+        const requiredHits = this.getRequiredHitsCount();
+        if (this.hitsCount >= requiredHits) {
             this.clearActiveProjectiles();
             this.phase = 'REWARD_READY';
             this.shootingZone.setVisible(false);
@@ -609,9 +689,9 @@ export abstract class BaseShootingGame extends BaseMiniGame {
             this.gemWrapper.visible = true;
             soundManager.startOrbLoop();
             this.vibrate([120, 60, 160]);
-            uiManager.shootingUI.showAllTargetsCleared(this.targets.length, this.targetLabelPlural);
+            uiManager.shootingUI.showAllTargetsCleared(requiredHits, this.targetLabelPlural);
         } else {
-            uiManager.shootingUI.showTargetHit(this.hitsCount, this.targets.length, this.targetLabelPlural);
+            uiManager.shootingUI.showTargetHit(this.hitsCount, requiredHits, this.targetLabelPlural);
         }
     }
 
@@ -622,7 +702,7 @@ export abstract class BaseShootingGame extends BaseMiniGame {
         soundManager.playWallCollision();
         this.vibrate([250, 80, 250]);
         this.syncRestartAvailability(true);
-        uiManager.shootingUI.showOutOfAmmo(this.hitsCount, this.targets.length, this.targetLabelPlural);
+        uiManager.shootingUI.showOutOfAmmo(this.hitsCount, this.getRequiredHitsCount(), this.targetLabelPlural);
     }
     // #endregion
 
@@ -662,19 +742,48 @@ export abstract class BaseShootingGame extends BaseMiniGame {
             return;
         }
 
-        // Center the green Shooting Stand Zone right under the player's feet when placed!
-        if (this.camera) {
-            this.container.updateMatrixWorld(true);
-            this.camera.getWorldPosition(this.tempWorldPos);
-            this.tempLocalPos.copy(this.tempWorldPos);
-            this.container.worldToLocal(this.tempLocalPos);
-            this.shootingZone.centerPosition.set(this.tempLocalPos.x, 0, this.tempLocalPos.z);
-            this.shootingZone.bindNodes(this.container, {});
-            this.isPlayerInsideZone = true;
-        }
+        // Fixed green Start Zone is ALWAYS at (0, 0, 0) where the game was placed (just like Glass Bridge)!
+        this.shootingZone.centerPosition.set(0, 0, 0);
 
         if (this.isActive && this.container.visible) {
             this.restartTrial();
+        }
+    }
+
+    /**
+     * Checks whether the player is already standing inside the green Start Zone at `(0,0,0)`.
+     * - If inside: immediately begins `ACTIVE_SHOOTING` and shows `[🎯 SHOOT]`.
+     * - If outside: enters `WAITING_AT_START_ZONE`, hides `[🎯 SHOOT]`, and prompts the player
+     *   to walk into the green Start Area to start the game (same as Glass Bridge)!
+     */
+    protected enterStartZoneGateOrBeginShooting(): void {
+        this.shootingZone.centerPosition.set(0, 0, 0);
+        this.shootingZone.setVisible(true);
+        this.updatePlayerLocalPositionFromCamera();
+
+        if (this.playerFootMesh) {
+            this.playerFootMesh.position.set(this.tempLocalPos.x, 0.03, this.tempLocalPos.z);
+        }
+
+        const check = this.shootingZone.checkPlayer(this.tempLocalPos);
+        this.isPlayerInsideZone = check.isInside;
+
+        if (this.isPlayerInsideZone) {
+            this.beginActiveShootingFromStartZone();
+        } else {
+            this.phase = 'WAITING_AT_START_ZONE';
+            this.outsideZoneWarnTimer = 0;
+            this.resetTimer();
+            this.stopTimer();
+            soundManager.stopOrbLoop();
+            if (this.playerFootMat) {
+                this.playerFootMat.color.setHex(0xff2222);
+                this.playerFootMat.emissive.setHex(0xff2222);
+            }
+            this.bindShootingUIListeners();
+            this.updateShootingUIVisibility(); // Hides `[🎯 SHOOT]` until player walks into green Start Zone!
+            this.syncRestartAvailability(true);
+            uiManager.shootingUI.showWalkToStartZoneToBegin(check.distance);
         }
     }
 

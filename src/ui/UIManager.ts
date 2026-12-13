@@ -1,6 +1,7 @@
 import { GameHUD } from './GameHUD';
 import { MemoryUIController } from './MemoryUIController';
 import { ShootingUIController } from './ShootingUIController';
+import { PuzzleUIController } from './PuzzleUIController';
 
 /**
  * UIManager
@@ -9,7 +10,8 @@ import { ShootingUIController } from './ShootingUIController';
  * Manages:
  * - `hud`: Global persistent top bar (Items, Timer, Restart, 10-Game Dropdown, Alert Banner, Vignette)
  * - `memoryUI`: Dedicated UI controller for Column 1 (MEMORY) games (`SimonGame`, `GlassBridgeGame`, `CookingGame`)
- * - `shootingUI`: Dedicated UI controller for Column 2 (SHOOTING) games (`ShurikenGame`, `CandleGame`, etc.)
+ * - `shootingUI`: Dedicated UI controller for Column 2 (SHOOTING) games (`ShurikenGame`, `MockersGame`, etc.)
+ * - `puzzleUI`: Dedicated UI controller for Column 3 (PUZZLE) games (`FindDifferenceGame`, `BoxesGame`, `PuzzleGame`)
  */
 export class UIManager {
     private static instance: UIManager;
@@ -17,11 +19,13 @@ export class UIManager {
     public readonly hud: GameHUD;
     public readonly memoryUI: MemoryUIController;
     public readonly shootingUI: ShootingUIController;
+    public readonly puzzleUI: PuzzleUIController;
 
     private constructor() {
         this.hud = new GameHUD();
         this.memoryUI = new MemoryUIController(this.hud);
         this.shootingUI = new ShootingUIController(this.hud);
+        this.puzzleUI = new PuzzleUIController(this.hud);
     }
 
     public static getInstance(): UIManager {
@@ -37,6 +41,7 @@ export class UIManager {
     public hideAllSubGameUIs(): void {
         this.memoryUI.setVisible(false);
         this.shootingUI.setVisible(false);
+        this.puzzleUI.setVisible(false);
     }
 }
 

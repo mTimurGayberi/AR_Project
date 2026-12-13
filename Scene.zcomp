@@ -34,19 +34,19 @@
 		"Game_3_ShurikenThrow": {
 			"970d9e2ba0ea4d13beb8ede9673a08fa": true
 		},
-		"Game_4_[Placeholder]  ": {
+		"Game_4_DifferenceSpot": {
 			"c6f66cdc444f41e1a5560e62d9dc12d1": true
 		},
 		"Game_5_[Placeholder]  ": {
 			"f5a03bfbdcad4b5ab052073465fc7632": true
 		},
-		"Game_6_[Placeholder]  ": {
+		"Game_6_[Placeholder]": {
 			"646c65b3ea974f3abd78f6ef9eff6696": true
 		},
 		"Game_7_[Placeholder]  ": {
 			"d9032989194b452780c5b695a4c33625": true
 		},
-		"Game_8_[Placeholder]  ": {
+		"Game_8_FeedTheMaster": {
 			"3ce8565850694cf592831bdf1ca185e8": true
 		},
 		"Game_9_[Placeholder]  ": {
@@ -82,6 +82,24 @@
 		"bamboo.glb": {
 			"6668e8502d9948b98b797ad56d687dd3": true
 		},
+		"dif1.png": {
+			"67905d8a29094123a57e870b468a2bce": true
+		},
+		"dif2.png": {
+			"8743cae7a3624e1088870db68a2f507a": true
+		},
+		"dif3.png": {
+			"975f0cc55a394234a44eb72826af49de": true
+		},
+		"dif4.png": {
+			"ee89c30a16f64662a9102ec0ccd64b0e": true
+		},
+		"dif5.png": {
+			"0a34eca6d0664f28a6e6d4e03ddfa900": true
+		},
+		"dif6.png": {
+			"9804b5fb573d4a3f8cb67ae833efe9f3": true
+		},
 		"flag": {
 			"b83cf37335cb4b3da7c9fcb8853beedc": true
 		},
@@ -97,17 +115,26 @@
 		"lantern.glb": {
 			"fc841e8c912b41dab161d8b7d997e587": true
 		},
+		"master.glb": {
+			"b99747616af542f0afc689418fb63762": true
+		},
 		"mazeFloor.glb": {
 			"e7205bb4e192484282c0ea63e91abac7": true
 		},
 		"orb.glb": {
 			"85cb240a9978493b8db134269a7117f4": true
 		},
+		"original.png": {
+			"a5cb3be2dfb54a879bafcbca1f06bfbf": true
+		},
 		"rocks1.glb": {
 			"6388aa3daa1144e580e28dc330161dc8": true
 		},
 		"shurikens_choosen.glb": {
 			"e1625c06a72748d4a55631f15276999f": true
+		},
+		"sushi.glb": {
+			"bad5c52bbdd14d0c96924a556cc08a04": true
 		},
 		"target_1.glb": {
 			"fb776c0113924c9fa1ca8b0cdf7c59ab": true
@@ -144,19 +171,19 @@
 		"Game_3_ShurikenThrow": {
 			"970d9e2ba0ea4d13beb8ede9673a08fa": true
 		},
-		"Game_4_Placeholder_": {
+		"Game_4_DifferenceSpot": {
 			"c6f66cdc444f41e1a5560e62d9dc12d1": true
 		},
 		"Game_5_Placeholder_": {
 			"f5a03bfbdcad4b5ab052073465fc7632": true
 		},
-		"Game_6_Placeholder_": {
+		"Game_6_Placeholder": {
 			"646c65b3ea974f3abd78f6ef9eff6696": true
 		},
 		"Game_7_Placeholder_": {
 			"d9032989194b452780c5b695a4c33625": true
 		},
-		"Game_8_Placeholder_": {
+		"Game_8_FeedTheMaster": {
 			"3ce8565850694cf592831bdf1ca185e8": true
 		},
 		"Game_9_Placeholder_": {
@@ -189,6 +216,24 @@
 		"bamboo_glb": {
 			"6668e8502d9948b98b797ad56d687dd3": true
 		},
+		"dif1_png": {
+			"67905d8a29094123a57e870b468a2bce": true
+		},
+		"dif2_png": {
+			"8743cae7a3624e1088870db68a2f507a": true
+		},
+		"dif3_png": {
+			"975f0cc55a394234a44eb72826af49de": true
+		},
+		"dif4_png": {
+			"ee89c30a16f64662a9102ec0ccd64b0e": true
+		},
+		"dif5_png": {
+			"0a34eca6d0664f28a6e6d4e03ddfa900": true
+		},
+		"dif6_png": {
+			"9804b5fb573d4a3f8cb67ae833efe9f3": true
+		},
 		"flag": {
 			"b83cf37335cb4b3da7c9fcb8853beedc": true
 		},
@@ -204,11 +249,17 @@
 		"lantern_glb": {
 			"fc841e8c912b41dab161d8b7d997e587": true
 		},
+		"master_glb": {
+			"b99747616af542f0afc689418fb63762": true
+		},
 		"mazeFloor_glb": {
 			"e7205bb4e192484282c0ea63e91abac7": true
 		},
 		"orb_glb": {
 			"85cb240a9978493b8db134269a7117f4": true
+		},
+		"original_png": {
+			"a5cb3be2dfb54a879bafcbca1f06bfbf": true
 		},
 		"rocks1_glb": {
 			"6388aa3daa1144e580e28dc330161dc8": true
@@ -216,11 +267,17 @@
 		"shurikens_choosen_glb": {
 			"e1625c06a72748d4a55631f15276999f": true
 		},
+		"sushi_glb": {
+			"bad5c52bbdd14d0c96924a556cc08a04": true
+		},
 		"target_1_glb": {
 			"fb776c0113924c9fa1ca8b0cdf7c59ab": true
 		}
 	},
 	"entityConstructorProps": {
+		"0a34eca6d0664f28a6e6d4e03ddfa900": {
+			"source": "file://./dif5.png"
+		},
 		"0ba8e27369df45ca897731dcb1e39bcf": {
 		},
 		"34ca056c7ccf43ed8c5a78282d47af57": {
@@ -239,6 +296,9 @@
 		"6668e8502d9948b98b797ad56d687dd3": {
 			"source": "file://./bamboo.glb"
 		},
+		"67905d8a29094123a57e870b468a2bce": {
+			"source": "file://./dif1.png"
+		},
 		"74e22589ff25426c9dba5990ade3a754": {
 			"startInPlacementMode": true
 		},
@@ -255,14 +315,26 @@
 		"85cb240a9978493b8db134269a7117f4": {
 			"source": "file://./orb.glb"
 		},
+		"8743cae7a3624e1088870db68a2f507a": {
+			"source": "file://./dif2.png"
+		},
 		"8883c06f10b94b3f9efea7c642c8f6ff": {
 		},
 		"970d9e2ba0ea4d13beb8ede9673a08fa": {
+		},
+		"975f0cc55a394234a44eb72826af49de": {
+			"source": "file://./dif3.png"
+		},
+		"9804b5fb573d4a3f8cb67ae833efe9f3": {
+			"source": "file://./dif6.png"
 		},
 		"a3edba89668642ff9de207484ca2395d": {
 			"source": "file://./startPod.glb"
 		},
 		"a57f5d58e38e4a0b918dcf605ea12736": {
+		},
+		"a5cb3be2dfb54a879bafcbca1f06bfbf": {
+			"source": "file://./original.png"
 		},
 		"b44ce51d6b004e50b82f56ce9e85e8eb": {
 			"source": "file://./flag_2.glb"
@@ -272,6 +344,13 @@
 		},
 		"b83cf37335cb4b3da7c9fcb8853beedc": {
 			"source": "file://./flag.glb"
+		},
+		"b99747616af542f0afc689418fb63762": {
+			"frustumCulled": false,
+			"source": "file://./master.glb"
+		},
+		"bad5c52bbdd14d0c96924a556cc08a04": {
+			"source": "file://./sushi.glb"
 		},
 		"bc397bd47e99481db6243d80577a087f": {
 			"source": "file://./gem.glb"
@@ -294,6 +373,9 @@
 			"source": "file://./Maze.glb"
 		},
 		"ed11c67097044892b68a40f0856e6f50": {
+		},
+		"ee89c30a16f64662a9102ec0ccd64b0e": {
+			"source": "file://./dif4.png"
 		},
 		"ef58d7d572f244dd99ff82af20165930": {
 		},
@@ -353,6 +435,8 @@
 		}
 	},
 	"entityProps": {
+		"0a34eca6d0664f28a6e6d4e03ddfa900": {
+		},
 		"0ba8e27369df45ca897731dcb1e39bcf": {
 		},
 		"34ca056c7ccf43ed8c5a78282d47af57": {
@@ -380,6 +464,8 @@
 				-10
 			],
 			"visible": false
+		},
+		"67905d8a29094123a57e870b468a2bce": {
 		},
 		"74e22589ff25426c9dba5990ade3a754": {
 			"placeOnGround": true
@@ -413,6 +499,8 @@
 				30.009462824212733
 			]
 		},
+		"8743cae7a3624e1088870db68a2f507a": {
+		},
 		"8883c06f10b94b3f9efea7c642c8f6ff": {
 			"position": [
 				0,
@@ -421,6 +509,10 @@
 			]
 		},
 		"970d9e2ba0ea4d13beb8ede9673a08fa": {
+		},
+		"975f0cc55a394234a44eb72826af49de": {
+		},
+		"9804b5fb573d4a3f8cb67ae833efe9f3": {
 		},
 		"a3edba89668642ff9de207484ca2395d": {
 			"castShadow": false,
@@ -437,6 +529,8 @@
 			]
 		},
 		"a57f5d58e38e4a0b918dcf605ea12736": {
+		},
+		"a5cb3be2dfb54a879bafcbca1f06bfbf": {
 		},
 		"b44ce51d6b004e50b82f56ce9e85e8eb": {
 			"visible": false
@@ -455,6 +549,10 @@
 				0,
 				17
 			]
+		},
+		"b99747616af542f0afc689418fb63762": {
+		},
+		"bad5c52bbdd14d0c96924a556cc08a04": {
 		},
 		"bc397bd47e99481db6243d80577a087f": {
 			"position": [
@@ -518,6 +616,8 @@
 		},
 		"ed11c67097044892b68a40f0856e6f50": {
 		},
+		"ee89c30a16f64662a9102ec0ccd64b0e": {
+		},
 		"ef58d7d572f244dd99ff82af20165930": {
 			"far": 2000
 		},
@@ -550,6 +650,16 @@
 	},
 	"id": "5d4513e843574c04847bf1474912090f",
 	"nodes": {
+		"0a34eca6d0664f28a6e6d4e03ddfa900": {
+			"id": "0a34eca6d0664f28a6e6d4e03ddfa900",
+			"label": "dif5.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "Zz"
+			},
+			"scriptName": "dif5_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
+		},
 		"0ba8e27369df45ca897731dcb1e39bcf": {
 			"id": "0ba8e27369df45ca897731dcb1e39bcf",
 			"label": "DefaultCookieConsent",
@@ -572,12 +682,12 @@
 		},
 		"3ce8565850694cf592831bdf1ca185e8": {
 			"id": "3ce8565850694cf592831bdf1ca185e8",
-			"label": "Game_8_[Placeholder]  ",
+			"label": "Game_8_FeedTheMaster",
 			"parent": {
-				"id": "7cbeb4f4351046cca1dfb5003bebc0f7",
-				"order": "a2"
+				"id": "74e22589ff25426c9dba5990ade3a754",
+				"order": "Zv"
 			},
-			"scriptName": "Game_8_Placeholder_",
+			"scriptName": "Game_8_FeedTheMaster",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"52148d8eafe3426085e700e049662c07": {
@@ -612,12 +722,12 @@
 		},
 		"646c65b3ea974f3abd78f6ef9eff6696": {
 			"id": "646c65b3ea974f3abd78f6ef9eff6696",
-			"label": "Game_6_[Placeholder]  ",
+			"label": "Game_6_[Placeholder]",
 			"parent": {
 				"id": "7cbeb4f4351046cca1dfb5003bebc0f7",
-				"order": "a1"
+				"order": "a2"
 			},
-			"scriptName": "Game_6_Placeholder_",
+			"scriptName": "Game_6_Placeholder",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"6668e8502d9948b98b797ad56d687dd3": {
@@ -629,6 +739,16 @@
 			},
 			"scriptName": "bamboo_glb",
 			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
+		},
+		"67905d8a29094123a57e870b468a2bce": {
+			"id": "67905d8a29094123a57e870b468a2bce",
+			"label": "dif1.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "Zx"
+			},
+			"scriptName": "dif1_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
 		},
 		"74e22589ff25426c9dba5990ade3a754": {
 			"id": "74e22589ff25426c9dba5990ade3a754",
@@ -700,6 +820,16 @@
 			"scriptName": "orb_glb",
 			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
+		"8743cae7a3624e1088870db68a2f507a": {
+			"id": "8743cae7a3624e1088870db68a2f507a",
+			"label": "dif2.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "ZxV"
+			},
+			"scriptName": "dif2_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
+		},
 		"8883c06f10b94b3f9efea7c642c8f6ff": {
 			"id": "8883c06f10b94b3f9efea7c642c8f6ff",
 			"label": "Props",
@@ -720,6 +850,26 @@
 			"scriptName": "Game_3_ShurikenThrow",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
+		"975f0cc55a394234a44eb72826af49de": {
+			"id": "975f0cc55a394234a44eb72826af49de",
+			"label": "dif3.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "Zy"
+			},
+			"scriptName": "dif3_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
+		},
+		"9804b5fb573d4a3f8cb67ae833efe9f3": {
+			"id": "9804b5fb573d4a3f8cb67ae833efe9f3",
+			"label": "dif6.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "a0"
+			},
+			"scriptName": "dif6_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
+		},
 		"a3edba89668642ff9de207484ca2395d": {
 			"id": "a3edba89668642ff9de207484ca2395d",
 			"label": "StartPad",
@@ -739,6 +889,16 @@
 			},
 			"scriptName": "DefaultEnvironment",
 			"type": "@zcomponent/three/lib/components/environments/DefaultEnvironment#DefaultEnvironment"
+		},
+		"a5cb3be2dfb54a879bafcbca1f06bfbf": {
+			"id": "a5cb3be2dfb54a879bafcbca1f06bfbf",
+			"label": "original.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "Zw"
+			},
+			"scriptName": "original_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
 		},
 		"b44ce51d6b004e50b82f56ce9e85e8eb": {
 			"id": "b44ce51d6b004e50b82f56ce9e85e8eb",
@@ -770,6 +930,26 @@
 			"scriptName": "flag",
 			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
+		"b99747616af542f0afc689418fb63762": {
+			"id": "b99747616af542f0afc689418fb63762",
+			"label": "master.glb",
+			"parent": {
+				"id": "3ce8565850694cf592831bdf1ca185e8",
+				"order": "Zz"
+			},
+			"scriptName": "master_glb",
+			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
+		},
+		"bad5c52bbdd14d0c96924a556cc08a04": {
+			"id": "bad5c52bbdd14d0c96924a556cc08a04",
+			"label": "sushi.glb",
+			"parent": {
+				"id": "3ce8565850694cf592831bdf1ca185e8",
+				"order": "a0"
+			},
+			"scriptName": "sushi_glb",
+			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
+		},
 		"bc397bd47e99481db6243d80577a087f": {
 			"id": "bc397bd47e99481db6243d80577a087f",
 			"label": "gem",
@@ -793,12 +973,12 @@
 		},
 		"c6f66cdc444f41e1a5560e62d9dc12d1": {
 			"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
-			"label": "Game_4_[Placeholder]  ",
+			"label": "Game_4_DifferenceSpot",
 			"parent": {
-				"id": "7cbeb4f4351046cca1dfb5003bebc0f7",
-				"order": "a0l"
+				"id": "74e22589ff25426c9dba5990ade3a754",
+				"order": "Zx"
 			},
-			"scriptName": "Game_4_Placeholder_",
+			"scriptName": "Game_4_DifferenceSpot",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"c9a0465d592d4e3181ffd1f812d35510": {
@@ -860,6 +1040,16 @@
 			},
 			"scriptName": "Game_10_Placeholder_",
 			"type": "@zcomponent/three/lib/components/Group#Group"
+		},
+		"ee89c30a16f64662a9102ec0ccd64b0e": {
+			"id": "ee89c30a16f64662a9102ec0ccd64b0e",
+			"label": "dif4.png",
+			"parent": {
+				"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
+				"order": "ZyV"
+			},
+			"scriptName": "dif4_png",
+			"type": "@zcomponent/three/lib/components/Image#Image"
 		},
 		"ef58d7d572f244dd99ff82af20165930": {
 			"id": "ef58d7d572f244dd99ff82af20165930",
