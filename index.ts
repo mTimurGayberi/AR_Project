@@ -7,6 +7,7 @@ import { ShurikenGame } from "./src/games/ShurikenGame";
 import { FindDifferenceGame } from "./src/games/FindDifferenceGame";
 import { GlassBridgeGame } from "./src/games/GlassBridge";
 import { MockersGame } from "./src/games/MockersGame";
+import { BoxesGame } from "./src/games/BoxesGame";
 import { FeedMasterGame } from "./src/games/FeedMasterGame";
 import { GameDropdownOption } from "./src/ui/GameHUD";
 import { uiManager } from "./src/ui/UIManager";
@@ -67,6 +68,12 @@ const mockersGame = new MockersGame({
     maxAmmo: 10
 });
 
+const boxesGame = new BoxesGame({
+    timeLimitSeconds: 60,
+    rows: 3,
+    cols: 5
+});
+
 const feedMasterGame = new FeedMasterGame({
     maxAmmo: 12,
     requiredHits: 9,
@@ -122,7 +129,7 @@ const GAME_CATALOG: GameCatalogEntry[] = [
         label: '6. 📦 Boxes [Puzzle]',
         column: 'PUZZLE',
         folderCandidates: ['Game_6_Boxes', 'Game_7_Placeholder_', 'Game_7_[Placeholder]  ', 'Game_7_[Placeholder]'],
-        game: null
+        game: boxesGame
     },
     // Row 3
     {
@@ -395,6 +402,21 @@ feedMasterGame.bindCustomSceneNodes({
     masterTemplate: masterModelNode,
     sushiTemplate: sushiModelNode,
     gameFolder: GAME_CATALOG[7].folderNode
+});
+
+// Bind custom 1200x720 PNG image node for Game 6 (Boxes Puzzle: e.g. `boxes.png` inside `Game_6_Boxes`)
+const boxesPictureNode = sceneNodes['boxes.png']
+                      || sceneNodes.boxes_png
+                      || sceneNodes['boxes_puzzle.png']
+                      || sceneNodes.boxes_puzzle_png
+                      || sceneNodes['puzzle_boxes.png']
+                      || sceneNodes.puzzle_boxes_png
+                      || sceneNodes.boxes
+                      || sceneNodes.Boxes;
+
+boxesGame.bindCustomSceneNodes({
+    pictureNode: boxesPictureNode,
+    gameFolder: GAME_CATALOG[5].folderNode
 });
 
 // Ensure all folders stay hidden until the player picks a game from the dropdown!

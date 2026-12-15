@@ -85,6 +85,13 @@ export class PuzzleUIController {
         );
     }
 
+    public showBoxesStart(totalBoxes: number, timeLimitSec: number): void {
+        this.hud.notify(
+            `📦 Boxes Puzzle: Tap the ${totalBoxes} boxes to rotate them 90° and complete the picture in ${timeLimitSec}s!`,
+            'info'
+        );
+    }
+
     public showPuzzleGoalFound(solvedCount: number, totalGoals: number, goalLabel: string = 'Differences'): void {
         this.hud.notify(`✅ Found! (${solvedCount}/${totalGoals} ${goalLabel})`, 'success');
     }
@@ -97,10 +104,10 @@ export class PuzzleUIController {
     public showPuzzleTimeUp(solvedCount: number, totalGoals: number, goalLabel: string = 'Differences'): void {
         if (this.badgeEl) {
             this.badgeEl.style.borderColor = 'rgba(239, 68, 68, 0.9)';
-            this.badgeEl.innerHTML = `⏰ <b>TIME'S UP! (00:00)</b> &nbsp;|&nbsp; 🔍 ${goalLabel}: <b>${solvedCount} / ${totalGoals}</b>`;
+            this.badgeEl.innerHTML = `⏰ <b>TIME'S UP! (00:00)</b> &nbsp;|&nbsp; 🧩 ${goalLabel}: <b>${solvedCount} / ${totalGoals}</b>`;
         }
         this.hud.notify(
-            `⏰ TIME'S UP! Paintings powered off (${solvedCount}/${totalGoals} found). Tap 🔄 Restart in the top bar to try again!`,
+            `⏰ TIME'S UP! Puzzle powered off (${solvedCount}/${totalGoals} ${goalLabel}). Tap 🔄 Restart in the Pause Menu to try again!`,
             'error'
         );
     }
@@ -108,10 +115,10 @@ export class PuzzleUIController {
     public showAllPuzzleGoalsSolved(totalGoals: number, goalLabel: string = 'Differences'): void {
         if (this.badgeEl) {
             this.badgeEl.style.borderColor = 'rgba(16, 185, 129, 0.85)';
-            this.badgeEl.innerHTML = `🌟 All ${totalGoals} ${goalLabel} Found! &nbsp;|&nbsp; 🔮 Collect Gem`;
+            this.badgeEl.innerHTML = `🌟 All ${totalGoals} ${goalLabel} Solved! &nbsp;|&nbsp; 🔮 Collect Gem`;
         }
         this.hud.notify(
-            `🌟 All ${totalGoals} ${goalLabel} Found! Tap or walk up to the golden Gem between the paintings!`,
+            `🌟 Puzzle Complete! (${totalGoals}/${totalGoals} ${goalLabel}) Tap or walk up to the golden Gem to collect it!`,
             'success'
         );
     }

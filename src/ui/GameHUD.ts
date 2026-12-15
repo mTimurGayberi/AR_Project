@@ -112,7 +112,7 @@ export class GameHUD {
         { gameNumber: 3, label: 'Paintings',      nodeLeft: 244, nodeTop: 423, labelLeft: 288.5, labelTop: 528.5 },
         { gameNumber: 4, label: 'Glass Bridge',   nodeLeft: 170, nodeTop: 268, labelLeft: 215.5, labelTop: 368.5 },
         { gameNumber: 5, label: 'Mockers Game',   nodeLeft: 97,  nodeTop: 124, labelLeft: 142.5, labelTop: 221.5 },
-        { gameNumber: 6, label: 'Boxes (Soon)',   nodeLeft: 244, nodeTop: 126, labelLeft: 289.5, labelTop: 221.5 },
+        { gameNumber: 6, label: 'Boxes Puzzle',   nodeLeft: 244, nodeTop: 126, labelLeft: 289.5, labelTop: 221.5 },
     ];
     // #endregion
 

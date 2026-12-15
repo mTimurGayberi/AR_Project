@@ -4,9 +4,6 @@
 	"constructorProps": {
 	},
 	"entitiesByLabel": {
-		"Colliders/Walls": {
-			"61e95a6f823a4dce9c865e93216bfac8": true
-		},
 		"DefaultCookieConsent": {
 			"0ba8e27369df45ca897731dcb1e39bcf": true
 		},
@@ -25,16 +22,13 @@
 		"Game_10_[Placeholder]  ": {
 			"ed11c67097044892b68a40f0856e6f50": true
 		},
-		"Game_1_Maze": {
-			"c9a0465d592d4e3181ffd1f812d35510": true
-		},
-		"Game_2_Simon": {
+		"Game_1_Simon": {
 			"34ca056c7ccf43ed8c5a78282d47af57": true
 		},
-		"Game_3_ShurikenThrow": {
+		"Game_2_ShurikenThrow": {
 			"970d9e2ba0ea4d13beb8ede9673a08fa": true
 		},
-		"Game_4_DifferenceSpot": {
+		"Game_3_DifferenceSpot": {
 			"c6f66cdc444f41e1a5560e62d9dc12d1": true
 		},
 		"Game_5_[Placeholder]  ": {
@@ -58,17 +52,8 @@
 		"Group": {
 			"root": true
 		},
-		"MazeWalls": {
-			"ea8e5956f423438c83e5ccd34b66123c": true
-		},
-		"Props": {
-			"8883c06f10b94b3f9efea7c642c8f6ff": true
-		},
 		"ShadowPlane": {
 			"bf1d127bf7234511b3cdc3d5a98af7b0": true
-		},
-		"StartPad": {
-			"a3edba89668642ff9de207484ca2395d": true
 		},
 		"UserPlacementAnchorGroup": {
 			"74e22589ff25426c9dba5990ade3a754": true
@@ -78,9 +63,6 @@
 		},
 		"ZapparCamera": {
 			"ef58d7d572f244dd99ff82af20165930": true
-		},
-		"bamboo.glb": {
-			"6668e8502d9948b98b797ad56d687dd3": true
 		},
 		"dif1.png": {
 			"67905d8a29094123a57e870b468a2bce": true
@@ -100,35 +82,14 @@
 		"dif6.png": {
 			"9804b5fb573d4a3f8cb67ae833efe9f3": true
 		},
-		"flag": {
-			"b83cf37335cb4b3da7c9fcb8853beedc": true
-		},
-		"flag.glb": {
-			"b5b8afb89a5b46b68869d73302374928": true
-		},
-		"flag_2.glb": {
-			"b44ce51d6b004e50b82f56ce9e85e8eb": true
-		},
-		"gem": {
-			"bc397bd47e99481db6243d80577a087f": true
-		},
 		"lantern.glb": {
 			"fc841e8c912b41dab161d8b7d997e587": true
 		},
 		"master.glb": {
 			"b99747616af542f0afc689418fb63762": true
 		},
-		"mazeFloor.glb": {
-			"e7205bb4e192484282c0ea63e91abac7": true
-		},
-		"orb.glb": {
-			"85cb240a9978493b8db134269a7117f4": true
-		},
 		"original.png": {
 			"a5cb3be2dfb54a879bafcbca1f06bfbf": true
-		},
-		"rocks1.glb": {
-			"6388aa3daa1144e580e28dc330161dc8": true
 		},
 		"shurikens_choosen.glb": {
 			"e1625c06a72748d4a55631f15276999f": true
@@ -141,9 +102,6 @@
 		}
 	},
 	"entitiesByScriptName": {
-		"CollidersWalls": {
-			"61e95a6f823a4dce9c865e93216bfac8": true
-		},
 		"DefaultCookieConsent": {
 			"0ba8e27369df45ca897731dcb1e39bcf": true
 		},
@@ -162,16 +120,13 @@
 		"Game_10_Placeholder_": {
 			"ed11c67097044892b68a40f0856e6f50": true
 		},
-		"Game_1_Maze": {
-			"c9a0465d592d4e3181ffd1f812d35510": true
-		},
-		"Game_2_Simon": {
+		"Game_1_Simon": {
 			"34ca056c7ccf43ed8c5a78282d47af57": true
 		},
-		"Game_3_ShurikenThrow": {
+		"Game_2_ShurikenThrow": {
 			"970d9e2ba0ea4d13beb8ede9673a08fa": true
 		},
-		"Game_4_DifferenceSpot": {
+		"Game_3_DifferenceSpot": {
 			"c6f66cdc444f41e1a5560e62d9dc12d1": true
 		},
 		"Game_5_Placeholder_": {
@@ -192,17 +147,8 @@
 		"Ground_Anchor": {
 			"7cbeb4f4351046cca1dfb5003bebc0f7": true
 		},
-		"MazeWalls": {
-			"ea8e5956f423438c83e5ccd34b66123c": true
-		},
-		"Props": {
-			"8883c06f10b94b3f9efea7c642c8f6ff": true
-		},
 		"ShadowPlane": {
 			"bf1d127bf7234511b3cdc3d5a98af7b0": true
-		},
-		"StartPad": {
-			"a3edba89668642ff9de207484ca2395d": true
 		},
 		"UserPlacementAnchorGroup": {
 			"74e22589ff25426c9dba5990ade3a754": true
@@ -212,9 +158,6 @@
 		},
 		"ZapparCamera": {
 			"ef58d7d572f244dd99ff82af20165930": true
-		},
-		"bamboo_glb": {
-			"6668e8502d9948b98b797ad56d687dd3": true
 		},
 		"dif1_png": {
 			"67905d8a29094123a57e870b468a2bce": true
@@ -234,35 +177,14 @@
 		"dif6_png": {
 			"9804b5fb573d4a3f8cb67ae833efe9f3": true
 		},
-		"flag": {
-			"b83cf37335cb4b3da7c9fcb8853beedc": true
-		},
-		"flag_2_glb": {
-			"b44ce51d6b004e50b82f56ce9e85e8eb": true
-		},
-		"flag_glb": {
-			"b5b8afb89a5b46b68869d73302374928": true
-		},
-		"gem": {
-			"bc397bd47e99481db6243d80577a087f": true
-		},
 		"lantern_glb": {
 			"fc841e8c912b41dab161d8b7d997e587": true
 		},
 		"master_glb": {
 			"b99747616af542f0afc689418fb63762": true
 		},
-		"mazeFloor_glb": {
-			"e7205bb4e192484282c0ea63e91abac7": true
-		},
-		"orb_glb": {
-			"85cb240a9978493b8db134269a7117f4": true
-		},
 		"original_png": {
 			"a5cb3be2dfb54a879bafcbca1f06bfbf": true
-		},
-		"rocks1_glb": {
-			"6388aa3daa1144e580e28dc330161dc8": true
 		},
 		"shurikens_choosen_glb": {
 			"e1625c06a72748d4a55631f15276999f": true
@@ -286,15 +208,7 @@
 		},
 		"52148d8eafe3426085e700e049662c07": {
 		},
-		"61e95a6f823a4dce9c865e93216bfac8": {
-		},
-		"6388aa3daa1144e580e28dc330161dc8": {
-			"source": "file://./rocks1.glb"
-		},
 		"646c65b3ea974f3abd78f6ef9eff6696": {
-		},
-		"6668e8502d9948b98b797ad56d687dd3": {
-			"source": "file://./bamboo.glb"
 		},
 		"67905d8a29094123a57e870b468a2bce": {
 			"source": "file://./dif1.png"
@@ -312,13 +226,8 @@
 		},
 		"857f9901b65b42c89a3ff04470d70738": {
 		},
-		"85cb240a9978493b8db134269a7117f4": {
-			"source": "file://./orb.glb"
-		},
 		"8743cae7a3624e1088870db68a2f507a": {
 			"source": "file://./dif2.png"
-		},
-		"8883c06f10b94b3f9efea7c642c8f6ff": {
 		},
 		"970d9e2ba0ea4d13beb8ede9673a08fa": {
 		},
@@ -328,22 +237,10 @@
 		"9804b5fb573d4a3f8cb67ae833efe9f3": {
 			"source": "file://./dif6.png"
 		},
-		"a3edba89668642ff9de207484ca2395d": {
-			"source": "file://./startPod.glb"
-		},
 		"a57f5d58e38e4a0b918dcf605ea12736": {
 		},
 		"a5cb3be2dfb54a879bafcbca1f06bfbf": {
 			"source": "file://./original.png"
-		},
-		"b44ce51d6b004e50b82f56ce9e85e8eb": {
-			"source": "file://./flag_2.glb"
-		},
-		"b5b8afb89a5b46b68869d73302374928": {
-			"source": "file://./flag.glb"
-		},
-		"b83cf37335cb4b3da7c9fcb8853beedc": {
-			"source": "file://./flag.glb"
 		},
 		"b99747616af542f0afc689418fb63762": {
 			"frustumCulled": false,
@@ -352,25 +249,14 @@
 		"bad5c52bbdd14d0c96924a556cc08a04": {
 			"source": "file://./sushi.glb"
 		},
-		"bc397bd47e99481db6243d80577a087f": {
-			"source": "file://./gem.glb"
-		},
 		"bf1d127bf7234511b3cdc3d5a98af7b0": {
 		},
 		"c6f66cdc444f41e1a5560e62d9dc12d1": {
-		},
-		"c9a0465d592d4e3181ffd1f812d35510": {
 		},
 		"d9032989194b452780c5b695a4c33625": {
 		},
 		"e1625c06a72748d4a55631f15276999f": {
 			"source": "file://./shurikens_choosen.glb"
-		},
-		"e7205bb4e192484282c0ea63e91abac7": {
-			"source": "file://./mazeFloor.glb"
-		},
-		"ea8e5956f423438c83e5ccd34b66123c": {
-			"source": "file://./Maze.glb"
 		},
 		"ed11c67097044892b68a40f0856e6f50": {
 		},
@@ -445,25 +331,7 @@
 		},
 		"52148d8eafe3426085e700e049662c07": {
 		},
-		"61e95a6f823a4dce9c865e93216bfac8": {
-			"position": [
-				0,
-				0,
-				10
-			]
-		},
-		"6388aa3daa1144e580e28dc330161dc8": {
-			"visible": false
-		},
 		"646c65b3ea974f3abd78f6ef9eff6696": {
-		},
-		"6668e8502d9948b98b797ad56d687dd3": {
-			"position": [
-				0,
-				0,
-				-10
-			],
-			"visible": false
 		},
 		"67905d8a29094123a57e870b468a2bce": {
 		},
@@ -492,21 +360,7 @@
 				0
 			]
 		},
-		"85cb240a9978493b8db134269a7117f4": {
-			"position": [
-				-1.0930469143392954,
-				1,
-				30.009462824212733
-			]
-		},
 		"8743cae7a3624e1088870db68a2f507a": {
-		},
-		"8883c06f10b94b3f9efea7c642c8f6ff": {
-			"position": [
-				0,
-				0,
-				-20
-			]
 		},
 		"970d9e2ba0ea4d13beb8ede9673a08fa": {
 		},
@@ -514,80 +368,17 @@
 		},
 		"9804b5fb573d4a3f8cb67ae833efe9f3": {
 		},
-		"a3edba89668642ff9de207484ca2395d": {
-			"castShadow": false,
-			"position": [
-				0,
-				0,
-				-3
-			],
-			"receiveShadow": false,
-			"scale": [
-				1,
-				0.15,
-				1
-			]
-		},
 		"a57f5d58e38e4a0b918dcf605ea12736": {
 		},
 		"a5cb3be2dfb54a879bafcbca1f06bfbf": {
-		},
-		"b44ce51d6b004e50b82f56ce9e85e8eb": {
-			"visible": false
-		},
-		"b5b8afb89a5b46b68869d73302374928": {
-			"position": [
-				0,
-				0,
-				2
-			],
-			"visible": false
-		},
-		"b83cf37335cb4b3da7c9fcb8853beedc": {
-			"position": [
-				0,
-				0,
-				17
-			]
 		},
 		"b99747616af542f0afc689418fb63762": {
 		},
 		"bad5c52bbdd14d0c96924a556cc08a04": {
 		},
-		"bc397bd47e99481db6243d80577a087f": {
-			"position": [
-				0,
-				0,
-				19
-			],
-			"rotation": [
-				0,
-				0,
-				0
-			],
-			"scale": [
-				1.0027575801307211,
-				1.0027575801307211,
-				1.0027575801307211
-			],
-			"visible": false
-		},
 		"bf1d127bf7234511b3cdc3d5a98af7b0": {
 		},
 		"c6f66cdc444f41e1a5560e62d9dc12d1": {
-		},
-		"c9a0465d592d4e3181ffd1f812d35510": {
-			"position": [
-				0,
-				0,
-				-4
-			],
-			"rotation": [
-				0,
-				0,
-				0
-			],
-			"visible": false
 		},
 		"d9032989194b452780c5b695a4c33625": {
 		},
@@ -597,22 +388,6 @@
 				0.1,
 				0.1
 			]
-		},
-		"e7205bb4e192484282c0ea63e91abac7": {
-			"position": [
-				0,
-				0,
-				10
-			],
-			"visible": false
-		},
-		"ea8e5956f423438c83e5ccd34b66123c": {
-			"position": [
-				0,
-				0,
-				10
-			],
-			"visible": true
 		},
 		"ed11c67097044892b68a40f0856e6f50": {
 		},
@@ -672,12 +447,12 @@
 		},
 		"34ca056c7ccf43ed8c5a78282d47af57": {
 			"id": "34ca056c7ccf43ed8c5a78282d47af57",
-			"label": "Game_2_Simon",
+			"label": "Game_1_Simon",
 			"parent": {
 				"id": "74e22589ff25426c9dba5990ade3a754",
 				"order": "Zz"
 			},
-			"scriptName": "Game_2_Simon",
+			"scriptName": "Game_1_Simon",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"3ce8565850694cf592831bdf1ca185e8": {
@@ -700,26 +475,6 @@
 			"scriptName": "DefaultLoader",
 			"type": "@zcomponent/core/lib/components/DefaultLoader#DefaultLoader"
 		},
-		"61e95a6f823a4dce9c865e93216bfac8": {
-			"id": "61e95a6f823a4dce9c865e93216bfac8",
-			"label": "Colliders/Walls",
-			"parent": {
-				"id": "c9a0465d592d4e3181ffd1f812d35510",
-				"order": "a0"
-			},
-			"scriptName": "CollidersWalls",
-			"type": "@zcomponent/three/lib/components/Group#Group"
-		},
-		"6388aa3daa1144e580e28dc330161dc8": {
-			"id": "6388aa3daa1144e580e28dc330161dc8",
-			"label": "rocks1.glb",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "a2"
-			},
-			"scriptName": "rocks1_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
 		"646c65b3ea974f3abd78f6ef9eff6696": {
 			"id": "646c65b3ea974f3abd78f6ef9eff6696",
 			"label": "Game_6_[Placeholder]",
@@ -729,16 +484,6 @@
 			},
 			"scriptName": "Game_6_Placeholder",
 			"type": "@zcomponent/three/lib/components/Group#Group"
-		},
-		"6668e8502d9948b98b797ad56d687dd3": {
-			"id": "6668e8502d9948b98b797ad56d687dd3",
-			"label": "bamboo.glb",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "a3"
-			},
-			"scriptName": "bamboo_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
 		"67905d8a29094123a57e870b468a2bce": {
 			"id": "67905d8a29094123a57e870b468a2bce",
@@ -810,16 +555,6 @@
 			"scriptName": "DirectionalLight",
 			"type": "@zcomponent/three/lib/components/lights/DirectionalLight#DirectionalLight"
 		},
-		"85cb240a9978493b8db134269a7117f4": {
-			"id": "85cb240a9978493b8db134269a7117f4",
-			"label": "orb.glb",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "Zx"
-			},
-			"scriptName": "orb_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
 		"8743cae7a3624e1088870db68a2f507a": {
 			"id": "8743cae7a3624e1088870db68a2f507a",
 			"label": "dif2.png",
@@ -830,24 +565,14 @@
 			"scriptName": "dif2_png",
 			"type": "@zcomponent/three/lib/components/Image#Image"
 		},
-		"8883c06f10b94b3f9efea7c642c8f6ff": {
-			"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-			"label": "Props",
-			"parent": {
-				"id": "c9a0465d592d4e3181ffd1f812d35510",
-				"order": "a1"
-			},
-			"scriptName": "Props",
-			"type": "@zcomponent/three/lib/components/Group#Group"
-		},
 		"970d9e2ba0ea4d13beb8ede9673a08fa": {
 			"id": "970d9e2ba0ea4d13beb8ede9673a08fa",
-			"label": "Game_3_ShurikenThrow",
+			"label": "Game_2_ShurikenThrow",
 			"parent": {
 				"id": "74e22589ff25426c9dba5990ade3a754",
 				"order": "Zy"
 			},
-			"scriptName": "Game_3_ShurikenThrow",
+			"scriptName": "Game_2_ShurikenThrow",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"975f0cc55a394234a44eb72826af49de": {
@@ -870,16 +595,6 @@
 			"scriptName": "dif6_png",
 			"type": "@zcomponent/three/lib/components/Image#Image"
 		},
-		"a3edba89668642ff9de207484ca2395d": {
-			"id": "a3edba89668642ff9de207484ca2395d",
-			"label": "StartPad",
-			"parent": {
-				"id": "c9a0465d592d4e3181ffd1f812d35510",
-				"order": "Zx"
-			},
-			"scriptName": "StartPad",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
 		"a57f5d58e38e4a0b918dcf605ea12736": {
 			"id": "a57f5d58e38e4a0b918dcf605ea12736",
 			"label": "DefaultEnvironment",
@@ -899,36 +614,6 @@
 			},
 			"scriptName": "original_png",
 			"type": "@zcomponent/three/lib/components/Image#Image"
-		},
-		"b44ce51d6b004e50b82f56ce9e85e8eb": {
-			"id": "b44ce51d6b004e50b82f56ce9e85e8eb",
-			"label": "flag_2.glb",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "a0"
-			},
-			"scriptName": "flag_2_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
-		"b5b8afb89a5b46b68869d73302374928": {
-			"id": "b5b8afb89a5b46b68869d73302374928",
-			"label": "flag.glb",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "a1"
-			},
-			"scriptName": "flag_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
-		"b83cf37335cb4b3da7c9fcb8853beedc": {
-			"id": "b83cf37335cb4b3da7c9fcb8853beedc",
-			"label": "flag",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "Zz"
-			},
-			"scriptName": "flag",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
 		"b99747616af542f0afc689418fb63762": {
 			"id": "b99747616af542f0afc689418fb63762",
@@ -950,16 +635,6 @@
 			"scriptName": "sushi_glb",
 			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
-		"bc397bd47e99481db6243d80577a087f": {
-			"id": "bc397bd47e99481db6243d80577a087f",
-			"label": "gem",
-			"parent": {
-				"id": "8883c06f10b94b3f9efea7c642c8f6ff",
-				"order": "Zy"
-			},
-			"scriptName": "gem",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
 		"bf1d127bf7234511b3cdc3d5a98af7b0": {
 			"id": "bf1d127bf7234511b3cdc3d5a98af7b0",
 			"label": "ShadowPlane",
@@ -973,22 +648,12 @@
 		},
 		"c6f66cdc444f41e1a5560e62d9dc12d1": {
 			"id": "c6f66cdc444f41e1a5560e62d9dc12d1",
-			"label": "Game_4_DifferenceSpot",
+			"label": "Game_3_DifferenceSpot",
 			"parent": {
 				"id": "74e22589ff25426c9dba5990ade3a754",
 				"order": "Zx"
 			},
-			"scriptName": "Game_4_DifferenceSpot",
-			"type": "@zcomponent/three/lib/components/Group#Group"
-		},
-		"c9a0465d592d4e3181ffd1f812d35510": {
-			"id": "c9a0465d592d4e3181ffd1f812d35510",
-			"label": "Game_1_Maze",
-			"parent": {
-				"id": "74e22589ff25426c9dba5990ade3a754",
-				"order": "a0"
-			},
-			"scriptName": "Game_1_Maze",
+			"scriptName": "Game_3_DifferenceSpot",
 			"type": "@zcomponent/three/lib/components/Group#Group"
 		},
 		"d9032989194b452780c5b695a4c33625": {
@@ -1009,26 +674,6 @@
 				"order": "a0"
 			},
 			"scriptName": "shurikens_choosen_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
-		"e7205bb4e192484282c0ea63e91abac7": {
-			"id": "e7205bb4e192484282c0ea63e91abac7",
-			"label": "mazeFloor.glb",
-			"parent": {
-				"id": "c9a0465d592d4e3181ffd1f812d35510",
-				"order": "Zv"
-			},
-			"scriptName": "mazeFloor_glb",
-			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
-		},
-		"ea8e5956f423438c83e5ccd34b66123c": {
-			"id": "ea8e5956f423438c83e5ccd34b66123c",
-			"label": "MazeWalls",
-			"parent": {
-				"id": "c9a0465d592d4e3181ffd1f812d35510",
-				"order": "Zu"
-			},
-			"scriptName": "MazeWalls",
 			"type": "@zcomponent/three/lib/components/models/GLTF#GLTF"
 		},
 		"ed11c67097044892b68a40f0856e6f50": {

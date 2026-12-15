@@ -1,17 +1,17 @@
 import { ZComponent, ContextManager, Observable, Animation, Layer, LayerClip, Event, ConstructorForComponent } from "@zcomponent/core";
 
-import { Group as Group_0 } from "@zcomponent/three/lib/components/Group";
-import { DefaultCookieConsent as DefaultCookieConsent_1 } from "@zcomponent/core/lib/components/DefaultCookieConsent";
-import { DefaultEnvironment as DefaultEnvironment_2 } from "@zcomponent/three/lib/components/environments/DefaultEnvironment";
-import { DefaultLoader as DefaultLoader_3 } from "@zcomponent/core/lib/components/DefaultLoader";
+import { DefaultCookieConsent as DefaultCookieConsent_0 } from "@zcomponent/core/lib/components/DefaultCookieConsent";
+import { DefaultEnvironment as DefaultEnvironment_1 } from "@zcomponent/three/lib/components/environments/DefaultEnvironment";
+import { DefaultLoader as DefaultLoader_2 } from "@zcomponent/core/lib/components/DefaultLoader";
+import { Group as Group_3 } from "@zcomponent/three/lib/components/Group";
 import { DirectionalLight as DirectionalLight_4 } from "@zcomponent/three/lib/components/lights/DirectionalLight";
 import { GroundAnchorGroup as GroundAnchorGroup_5 } from "@zcomponent/zappar-three/lib/components/anchorgroups/GroundAnchorGroup";
-import { GLTF as GLTF_6 } from "@zcomponent/three/lib/components/models/GLTF";
-import { ShadowPlane as ShadowPlane_7 } from "@zcomponent/three/lib/components/meshes/ShadowPlane";
-import { UserPlacementAnchorGroup as UserPlacementAnchorGroup_8 } from "@zcomponent/zappar-three/lib/components/anchorgroups/UserPlacementAnchorGroup";
-import { WorldTracker as WorldTracker_9 } from "@zcomponent/zappar-three/lib/components/trackers/WorldTracker";
-import { ZapparCamera as ZapparCamera_10 } from "@zcomponent/zappar-three/lib/components/cameras/Camera";
-import { Image as Image_11 } from "@zcomponent/three/lib/components/Image";
+import { ShadowPlane as ShadowPlane_6 } from "@zcomponent/three/lib/components/meshes/ShadowPlane";
+import { UserPlacementAnchorGroup as UserPlacementAnchorGroup_7 } from "@zcomponent/zappar-three/lib/components/anchorgroups/UserPlacementAnchorGroup";
+import { WorldTracker as WorldTracker_8 } from "@zcomponent/zappar-three/lib/components/trackers/WorldTracker";
+import { ZapparCamera as ZapparCamera_9 } from "@zcomponent/zappar-three/lib/components/cameras/Camera";
+import { Image as Image_10 } from "@zcomponent/three/lib/components/Image";
+import { GLTF as GLTF_11 } from "@zcomponent/three/lib/components/models/GLTF";
 
 interface ConstructorProps {
 
@@ -27,27 +27,22 @@ declare class Comp extends ZComponent {
 	constructor(contextManager: ContextManager, constructorProps: ConstructorProps);
 
 	nodes: {
-		CollidersWalls: Group_0 & {
+		DefaultCookieConsent: DefaultCookieConsent_0 & {
 			behaviors: {
 
 			}
 		},
-		DefaultCookieConsent: DefaultCookieConsent_1 & {
+		DefaultEnvironment: DefaultEnvironment_1 & {
 			behaviors: {
 
 			}
 		},
-		DefaultEnvironment: DefaultEnvironment_2 & {
+		DefaultLoader: DefaultLoader_2 & {
 			behaviors: {
 
 			}
 		},
-		DefaultLoader: DefaultLoader_3 & {
-			behaviors: {
-
-			}
-		},
-		Defaults: Group_0 & {
+		Defaults: Group_3 & {
 			behaviors: {
 
 			}
@@ -57,42 +52,32 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		Game_10_Placeholder_: Group_0 & {
+		Game_10_Placeholder_: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		Game_1_Maze: Group_0 & {
+		Game_5_Placeholder_: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		Game_2_Simon: Group_0 & {
+		Game_6_Placeholder: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		Game_3_ShurikenThrow: Group_0 & {
+		Game_7_Placeholder_: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		Game_4_DifferenceSpot: Group_0 & {
+		Game_8_FeedTheMaster: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		Game_5_Placeholder_: Group_0 & {
-			behaviors: {
-
-			}
-		},
-		Game_7_Placeholder_: Group_0 & {
-			behaviors: {
-
-			}
-		},
-		Game_9_Placeholder_: Group_0 & {
+		Game_9_Placeholder_: Group_3 & {
 			behaviors: {
 
 			}
@@ -102,147 +87,97 @@ declare class Comp extends ZComponent {
 
 			}
 		},
-		MazeWalls: GLTF_6 & {
+		ShadowPlane: ShadowPlane_6 & {
 			behaviors: {
 
 			}
 		},
-		Props: Group_0 & {
+		UserPlacementAnchorGroup: UserPlacementAnchorGroup_7 & {
 			behaviors: {
 
 			}
 		},
-		ShadowPlane: ShadowPlane_7 & {
+		WorldTracker: WorldTracker_8 & {
 			behaviors: {
 
 			}
 		},
-		StartPad: GLTF_6 & {
+		ZapparCamera: ZapparCamera_9 & {
 			behaviors: {
 
 			}
 		},
-		UserPlacementAnchorGroup: UserPlacementAnchorGroup_8 & {
+		dif1_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		WorldTracker: WorldTracker_9 & {
+		dif2_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		ZapparCamera: ZapparCamera_10 & {
+		dif3_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		bamboo_glb: GLTF_6 & {
+		dif4_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		dif1_png: Image_11 & {
+		dif5_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		dif2_png: Image_11 & {
+		dif6_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		dif3_png: Image_11 & {
+		lantern_glb: GLTF_11 & {
 			behaviors: {
 
 			}
 		},
-		dif4_png: Image_11 & {
+		master_glb: GLTF_11 & {
 			behaviors: {
 
 			}
 		},
-		dif5_png: Image_11 & {
+		original_png: Image_10 & {
 			behaviors: {
 
 			}
 		},
-		dif6_png: Image_11 & {
+		shurikens_choosen_glb: GLTF_11 & {
 			behaviors: {
 
 			}
 		},
-		flag: GLTF_6 & {
+		sushi_glb: GLTF_11 & {
 			behaviors: {
 
 			}
 		},
-		flag_2_glb: GLTF_6 & {
+		target_1_glb: GLTF_11 & {
 			behaviors: {
 
 			}
 		},
-		flag_glb: GLTF_6 & {
+		Game_1_Simon: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		gem: GLTF_6 & {
+		Game_2_ShurikenThrow: Group_3 & {
 			behaviors: {
 
 			}
 		},
-		lantern_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		mazeFloor_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		orb_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		original_png: Image_11 & {
-			behaviors: {
-
-			}
-		},
-		rocks1_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		shurikens_choosen_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		target_1_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		sushi_glb: GLTF_6 & {
-			behaviors: {
-
-			}
-		},
-		Game_6_Placeholder: Group_0 & {
-			behaviors: {
-
-			}
-		},
-		Game_8_FeedTheMaster: Group_0 & {
-			behaviors: {
-
-			}
-		},
-		master_glb: GLTF_6 & {
+		Game_3_DifferenceSpot: Group_3 & {
 			behaviors: {
 
 			}
